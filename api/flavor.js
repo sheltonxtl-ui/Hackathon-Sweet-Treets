@@ -1,5 +1,5 @@
 // Optional server-side handler. Static builds use local profiles and on-device AI.
-const {normalize,known,modelSchema:schema,instructions,modelResult}=require('../samsora-sound.js')
+const {appearance,normalize,known,modelSchema:schema,instructions,modelResult}=require('../samsora-sound.js')
 const cache=new Map()
 let reset=0,requests=0
 module.exports=async function flavor(req,res){
@@ -19,8 +19,11 @@ module.exports=async function flavor(req,res){
   name=normalize(body.name)
   if(!name||name.length>100)throw Error()
  }catch{return send(400,{error:'Invalid name'})}
- if(known.has(name))return send(200,{profile:known.get(name)})
- if(cache.has(name))return send(200,{profile:cache.get(name)})
+ if(known.has(name)){
+  const profile=known.get(name)
+  return send(200,{profile,color:appearance(name,profile).color})
+ }
+ if(cache.has(name))return send(200,cache.get(name))
  if(!process.env.OPENAI_API_KEY)return send(503,{error:'No server key configured'})
  if(Date.now()>reset){requests=0;reset=Date.now()+60000}
  if(++requests>20)return send(429,{error:'Demo request limit'})
@@ -37,10 +40,10 @@ module.exports=async function flavor(req,res){
   if(!response.ok)throw Error()
   const choice=(await response.json()).choices?.[0]
   if(choice?.finish_reason!=='stop'||choice.message?.refusal)throw Error()
-  const profile=modelResult(name,JSON.parse(choice.message.content))
-  if(!profile)return send(200,{identified:false})
+  const result=modelResult(name,JSON.parse(choice.message.content))
+  if(!result)return send(200,{identified:false})
   if(cache.size>=256)cache.delete(cache.keys().next().value)
-  cache.set(name,profile)
-  send(200,{profile})
+  cache.set(name,result)
+  send(200,result)
  }catch{send(502,{error:'Profile unavailable'})}
 }
