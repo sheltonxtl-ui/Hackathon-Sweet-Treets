@@ -29,6 +29,7 @@ function releasePhoto() {
 function resetViewer() {
   request?.abort();
   stopCamera();
+  viewer.querySelectorAll('audio, video').forEach(output => output.pause());
   stage.replaceChildren();
   media.replaceChildren();
   options.replaceChildren();
@@ -87,6 +88,10 @@ function cameraError(message) {
   showScreen('Camera unavailable', message);
   action('Upload photo', chooseFile, true);
   action('Try camera again', startCamera);
+  action('Choose a sample instead', () => {
+    viewer.addEventListener('close', () => $('#samples-title').focus(), { once: true });
+    viewer.close();
+  });
 }
 
 async function startCamera() {
@@ -166,6 +171,94 @@ async function reviewPhoto(photo, fromCamera) {
   action(fromCamera ? 'Retake photo' : 'Choose another photo', fromCamera ? startCamera : chooseFile);
 }
 
+// Original six-second sound sketches. Each caption covers two seconds.
+const sampleLibrary = {
+  cookie: {
+    description: 'A round golden cookie with a craggy edge and dark chocolate chips.',
+    colors: ['#edb15c', '#ab6026', '#48251e'],
+    cues: ['Two crisp snaps.', 'Tiny crumbs patter and fade.', 'Three soft notes step down.']
+  },
+  'ice-cream': {
+    description: 'A scoop of strawberry pink ice cream with creamy white streaks on a golden waffle cone.',
+    colors: ['#ff9794', '#ffebda', '#bd722f'],
+    cues: ['Two notes glide upward together.', 'A smooth tone slides down.', 'Two high chimes ring out.']
+  },
+  cupcake: {
+    description: 'A pink paper wrapper holds a cupcake topped with a swirl of white frosting and a red cherry.',
+    colors: ['#ef9e92', '#fff4df', '#ae1228'],
+    cues: ['Three soft taps.', 'Four rising notes curl upward.', 'High notes sparkle and fade.']
+  },
+  macaron: {
+    description: 'Two pale pistachio green shells sandwich a thick cream filling. Darker green nut pieces dot the top.',
+    colors: ['#d0cf70', '#fff0c1', '#758134'],
+    cues: ['Three light crackles.', 'A mellow chord swells.', 'Four bell notes drift downward.']
+  }
+};
+
+function showSample(id, name, mode) {
+  const sample = sampleLibrary[id];
+  const sound = mode !== 'visual';
+  const visual = mode !== 'sound';
+  statusText.textContent = sample.description;
+  if (visual) {
+    const strip = document.createElement('div');
+    strip.className = 'swatches';
+    strip.setAttribute('aria-hidden', 'true');
+    for (const color of sample.colors) {
+      const swatch = document.createElement('span');
+      swatch.style.backgroundColor = color;
+      strip.append(swatch);
+    }
+    media.append(strip);
+  }
+  const describe = document.createElement('button');
+  describe.className = 'btn';
+  describe.textContent = 'Read description aloud';
+  describe.setAttribute('aria-haspopup', 'dialog');
+  describe.onclick = () => readAloud([name + '. ' + sample.description]);
+  media.append(describe);
+  if (!sound) return;
+  const audio = document.createElement('audio');
+  audio.controls = true;
+  audio.preload = 'metadata';
+  audio.src = 'assets/audio/' + id + '.wav';
+  audio.setAttribute('aria-label', name + ' sound sketch');
+  const caption = document.createElement('p');
+  caption.className = 'timed-caption';
+  caption.hidden = !preferences.captions;
+  const update = () => {
+    const line = audio.ended ? 'End of sound' : audio.paused && !audio.currentTime
+      ? 'Press play for sound.' : sample.cues[Math.min(2, Math.floor(audio.currentTime / 2))];
+    if (caption.textContent !== line) caption.textContent = line;
+  };
+  for (const event of ['play', 'timeupdate', 'seeked', 'ended']) audio.addEventListener(event, update);
+  update();
+  const label = document.createElement('label');
+  label.className = 'option';
+  const cc = document.createElement('input');
+  cc.type = 'checkbox';
+  cc.checked = preferences.captions;
+  cc.onchange = () => {
+    caption.hidden = !cc.checked;
+    preferences.captions = cc.checked;
+    applyPreferences(true);
+  };
+  label.append(cc, 'Closed captions');
+  const transcript = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Sound transcript';
+  const text = document.createElement('p');
+  text.textContent = sample.cues.join(' ');
+  transcript.append(summary, text);
+  audio.onerror = () => {
+    transcript.open = true;
+    audio.replaceWith('Audio unavailable. The transcript is below.');
+    label.remove();
+    caption.remove();
+  };
+  media.append(audio, caption, label, transcript);
+}
+
 function addOutput(kind, data) {
   const audio = kind === 'sound';
   const heading = document.createElement('h3');
@@ -197,6 +290,15 @@ function addOutput(kind, data) {
     output.preload = 'metadata';
     output.setAttribute('aria-label', heading.textContent);
   }
+  if (type === 'video' && data.captionsUrl) {
+    const track = document.createElement('track');
+    track.kind = 'captions';
+    track.label = 'English';
+    track.srclang = 'en';
+    track.default = preferences.captions;
+    track.src = data.captionsUrl;
+    output.append(track);
+  }
   output.onerror = () => output.replaceWith(fallback);
   output.src = source;
   media.append(output);
@@ -214,6 +316,10 @@ async function showResult(input, image, name) {
   image.classList.add('mini');
   stage.append(image);
   action('Back to scanner', () => viewer.close(), true);
+  if (!getExperience && input.sampleId) {
+    showSample(input.sampleId, name, mode);
+    return;
+  }
   let data = {};
   if (getExperience) {
     try {

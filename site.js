@@ -1,6 +1,6 @@
 'use strict';
 
-// Shared site navigation, dialogs and display settings. No external requests.
+// Shared site navigation and dialog controls. No external requests.
 const page = document.body.dataset.page;
 const logo = '<a class="logo" href="index.html"><img src="assets/cherries.svg" width="46" height="46" alt="">Samsora</a>';
 const links = [
@@ -29,6 +29,7 @@ document.body.insertAdjacentHTML('afterbegin', `
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
   </svg>
   <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#samples-title" id="skip-samples">Skip to sample treats</a>
   <header class="masthead">
     <div class="wrap topbar">
       ${logo}
@@ -47,6 +48,8 @@ document.body.insertAdjacentHTML('afterbegin', `
       </div>
     </div>
   </header>`);
+
+if (!document.querySelector('#samples-title')) document.querySelector('#skip-samples').remove();
 
 document.body.insertAdjacentHTML('beforeend', `
   <footer>
@@ -73,25 +76,6 @@ document.body.insertAdjacentHTML('beforeend', `
       </div>
     </div>
   </footer>
-  <dialog id="preferences" aria-labelledby="pref-title">
-    <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
-    <h2 id="pref-title">Accessibility</h2>
-    <p>Choose what feels comfortable today. You can switch modes for any treat in the scanner.</p>
-    <fieldset class="presets">
-      <legend>How would you like to explore?</legend>
-      <label><input type="radio" name="preset" value="sound"><span>Sound<small>Audio only</small></span></label>
-      <label><input type="radio" name="preset" value="visual"><span>Visuals<small>Colors and shapes, no sound</small></span></label>
-      <label><input type="radio" name="preset" value="both"><span>Both<small>Sound and visuals together</small></span></label>
-    </fieldset>
-    <fieldset class="display">
-      <legend>Display preferences</legend>
-      <label>Large text<input type="checkbox" id="large"></label>
-      <label>High contrast<input type="checkbox" id="contrast"></label>
-      <label>Reduce motion<input type="checkbox" id="still"></label>
-    </fieldset>
-    <p class="fine">This browser remembers your experience and display choices.</p>
-    <button class="btn primary done">Done</button>
-  </dialog>
 `);
 
 const toggle = document.querySelector('.menu-toggle');
@@ -115,52 +99,8 @@ for (const event of ['focusin', 'click']) {
 }
 window.addEventListener('pageshow', () => menu(false));
 
-document.querySelectorAll('#settings, [data-preferences]').forEach(button => {
-  button.onclick = () => document.querySelector('#preferences').showModal();
-});
-document.querySelectorAll('.close, .done').forEach(button => {
-  button.onclick = () => button.closest('dialog').close();
-});
-
 const $ = selector => document.querySelector(selector);
-const displayKeys = ['large', 'contrast', 'still'];
-const modes = ['sound', 'visual', 'both'];
-
-let preferences = { mode: 'both' };
-try {
-  const saved = JSON.parse(localStorage.getItem('samsora-settings'));
-  if (modes.includes(saved?.mode)) preferences.mode = saved.mode;
-  for (const key of displayKeys) preferences[key] = saved?.[key] === true;
-} catch {
-  // Preferences continue to work in memory when storage is blocked.
-}
-
-function applyPreferences() {
-  document.querySelectorAll('.modes input, .presets input').forEach(input => {
-    input.checked = input.value === preferences.mode;
-  });
-  for (const key of displayKeys) {
-    document.documentElement.classList.toggle(key, Boolean(preferences[key]));
-    $('#' + key).checked = Boolean(preferences[key]);
-  }
-}
-const mode = new URLSearchParams(location.search).get('mode');
-if ($('#scanner') && modes.includes(mode)) {
-  preferences.mode = mode;
-  history.replaceState(null, '', location.pathname);
-}
-applyPreferences();
-
-document.querySelectorAll('.modes input, #preferences input').forEach(input => {
-  input.addEventListener('change', () => {
-    if (input.type === 'radio') preferences.mode = input.value;
-    else preferences[input.id] = input.checked;
-    applyPreferences();
-    try {
-      localStorage.setItem('samsora-settings', JSON.stringify(preferences));
-    } catch {
-      $('#preferences .fine').textContent = 'Your settings apply for this visit only.';
-    }
-  });
+document.addEventListener('click', event => {
+  const close = event.target.closest('dialog .close, dialog .done');
+  if (close) close.closest('dialog').close();
 });
-

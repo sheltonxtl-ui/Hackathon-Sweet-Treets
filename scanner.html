@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <meta name="description" content="Choose sound, visuals, or both. Review a photo or explore a sample treat.">
   <script defer src="site.js"></script>
+  <script defer src="accessibility.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body data-page="scanner">
@@ -30,7 +31,7 @@
         <div class="shortcake"></div>
         <img class="flourish" src="assets/scan-flourish.svg" alt="" width="600" height="500">
       </div>
-      <div class="controls">
+      <div class="controls" id="scanner-controls" tabindex="-1">
         <fieldset>
           <legend>Which mode feels right today?</legend>
           <div class="modes">
@@ -54,7 +55,7 @@
         <button class="sample" data-id="macaron"><span class="pastry macaron" aria-hidden="true"></span>Macaron<svg aria-hidden="true"><use href="#next"/></svg></button>
       </div>
     </section>
-    <p class="prototype scanner-note">You’re trying the scanner preview. You can review photos and samples while we build recognition and sensory effects.</p>
+    <p class="prototype scanner-note">Try sample sounds, captions and color palettes now. You can preview your own photos, but we can’t identify them yet.</p>
     <noscript>Turn on JavaScript to use the scanner and accessibility settings.</noscript>
   </main>
   <input type="file" id="picker" accept="image/*" hidden>
@@ -66,14 +67,14 @@
       <li><strong>Choose a treat</strong><p>Take or upload a photo when you’re ready. A sample takes you straight to the result.</p></li>
       <li><strong>Review your choices</strong><p>You can retake a photo before you continue, or return to the scanner to try a different mode.</p></li>
     </ol>
-    <p class="notice prototype">You’re trying an early preview. Photos stay in this tab. Treat recognition, sounds, and visual effects aren’t available yet.</p>
+    <p class="notice prototype">You’re trying an early preview. Photos stay in this tab. Samples include sounds and color palettes. Your own photos aren’t recognized yet.</p>
     <button class="btn primary done">Got it</button>
   </dialog>
   <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="message">
     <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
     <h2 id="viewer-title" tabindex="-1"></h2>
     <div id="stage"></div>
-    <div id="message" role="status"></div>
+    <div id="message" role="status" aria-atomic="true"></div>
     <div id="media"></div>
     <div id="options"></div>
   </dialog>
