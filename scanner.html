@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/cherries.svg">
   <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <meta name="description" content="Choose sound, visuals, or both. Type a treat name, label a photo or explore a sample.">
+  <meta name="description" content="Choose sound, visuals, or both. Type a treat name, scan a photo or explore a sample.">
   <script defer src="site.js"></script>
   <script defer src="accessibility.js"></script>
   <script defer src="samsora-sound.js"></script>
@@ -21,7 +21,7 @@
     <section id="scanner" aria-labelledby="title">
       <div class="intro">
         <h1 id="title">Explore a<br> <em>sweet treat<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
-        <p class="subtitle">Type a name, label a photo or <a href="#samples-title">try a sample</a>.</p>
+        <p class="subtitle">Type a name, scan a photo or <a href="#samples-title">try a sample</a>.</p>
       </div>
       <div class="art" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -67,7 +67,7 @@
         <button class="sample" data-id="macaron"><span class="pastry macaron" aria-hidden="true"></span>Macaron<svg aria-hidden="true"><use href="#next"/></svg></button>
       </div>
     </section>
-    <p class="prototype scanner-note">Photos stay on this device. You name the treat, and Samsora creates the sound and colors.</p>
+    <p class="prototype scanner-note">Center one treat in good light. If the library match is unclear, Samsora can compare your photo with Wikipedia photos on this device.</p>
     <noscript>Turn on JavaScript to use the scanner and accessibility settings.</noscript>
   </main>
   <input type="file" id="picker" accept="image/*" hidden>
@@ -76,10 +76,10 @@
     <h2 id="how-title">How it works</h2>
     <ol>
       <li><strong>Choose a mode</strong><p>Pick Sound, Visuals, or Both. For larger text, higher contrast, or less motion, open Accessibility.</p></li>
-      <li><strong>Choose a treat</strong><p>Type a name, label a photo or pick a sample. A few details like “sour and chewy” help with unfamiliar names.</p></li>
+      <li><strong>Choose a treat</strong><p>Type a name, scan a photo or pick a sample. A few details like “sour and chewy” help with unfamiliar names.</p></li>
       <li><strong>Explore the result</strong><p>Press play to listen. Open Adjust flavors to change the mix or save your choices on this device.</p></li>
     </ol>
-    <p class="notice prototype">Photos stay in this tab. You enter the name because automatic photo recognition is still in development.</p>
+    <p class="notice prototype">If the library match is unclear, Samsora looks up public photos and compares them with yours on this device. Turn off web comparison before scanning to skip this step. Choose Change treat to correct a suggestion.</p>
     <button class="btn primary done">Got it</button>
   </dialog>
   <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="message">

@@ -23,7 +23,7 @@ Open [the homepage](http://127.0.0.1:4173/) or [the scanner](http://127.0.0.1:41
 
 - Choose an experience directly or use an optional accessibility preset. Display settings include large text, high contrast, and reduced motion.
 - Take, retake, or upload a photo. The camera stops after capture and when the preview closes. The preview doesn't send or save photos.
-- Enter a name or select a sample. For photos, enter the name at review time. Automatic photo recognition requires a separate service.
+- Select **Scan treat** on the photo preview. Clear matches open the same sound and color effects as the library entry. For uncertain treats the scanner automatically compares your photo against public web photos. Uncheck **Compare with web photos if unsure** on the preview to skip this step. Use **Change treat** to review alternatives or **Enter name instead** to skip recognition.
 - Open **Sound library** on the homepage or scanner to browse the seven original arrangements. Search local names and phrases, then choose a match to open the player. **Back to library** restores the search. In Visuals mode the same control is called **Treat library**.
 - If synthesis or playback fails for an illustrated sample, the player offers its original six-second WAV with matching captions and transcript. These recordings are fixed and do not reflect flavor edits.
 - Choose **Hear it**, then press play. The browser renders nine seconds of stereo audio on demand. Native controls support pause, seeking and replay. Captions follow playback and a transcript stays available. Visuals mode skips sound generation.
@@ -32,13 +32,29 @@ Open [the homepage](http://127.0.0.1:4173/) or [the scanner](http://127.0.0.1:41
 
 ## Interpreting unfamiliar treats
 
-The default site runs on a static host such as GitHub Pages. It uses local aliases and descriptions, plus a browser language model when already available. It never requests a model download. If the name gives no clues, visitors can select traits or try a description like “sour chewy ribbons”. Sound synthesis always runs locally. No audio library or API key is required.
+The default site runs on a static host such as GitHub Pages. Name entry uses local aliases and descriptions, plus a browser language model when already available. Typing a name never requests a model download. If the name gives no clues, visitors can select traits or try a description like “sour chewy ribbons”. Sound synthesis always runs locally. No audio library or API key is required.
 
 For optional server inference, deploy `api/flavor.js` as a Node 20+ handler with the shared engine one directory above it. Set `OPENAI_API_KEY` only on the server. Optionally set `OPENAI_MODEL`. Set `window.samsora.flavorEndpoint` to `/api/flavor` on both pages before `app.js` runs, preserving any recognition hook. The client sends only the normalized name when local exact matches and device inference have not resolved it. The handler sends that name to OpenAI and caches up to 256 profiles in memory. Review the privacy text and add deployment-level request limits before enabling it in public. The included demo limit is per server process.
 
-## Connecting recognition and media
+## Photo recognition and automatic web search
 
-Define an async function at `window.samsora.getExperience` before `app.js` runs. For example, include a deferred script before the deferred app script. The frontend calls the function only after a user presses **Scan treat** on a reviewed photo or selects a sample.
+Center one treat in the square. Only **Scan treat** loads the recognition files (about 52 MB on a cold cache). Serve the entire `assets/vision/` directory from the same site, with JavaScript MIME types for `.mjs` files. This works on a static host with module workers and WebAssembly SIMD. If the browser cannot run the scanner, the visitor can still search the library or type a name.
+
+`scan.mjs` takes a 224 × 224 center crop. A temporary worker compares it with [85 library names](assets/vision/names.json) and unrelated subjects. The score and margins are heuristics, not calibrated probabilities. Mixed plates, small subjects, unusual packaging and treats outside the list can produce wrong matches. Closing or replacing the photo cancels the scan. Your photo and its image vector stay on your device.
+
+For uncertain scans with evidence of a treat, [web-match.mjs](assets/vision/web-match.mjs) queries English Wikipedia’s [search API](https://www.mediawiki.org/wiki/API:Search) using visual descriptions and candidate titles from the model. Results can include article names outside the bundled [search terms](assets/vision/search-terms.json). The worker downloads up to ten Wikimedia thumbnails and compares their image vectors directly with the scan using the same TinyCLIP encoder. Text alone cannot win. A strong visual match opens the result with a link to its source. Close matches appear as choices. Coverage depends on Wikipedia articles and accessible reference photos. No server key or photo upload is needed.
+
+The sound engine receives the matched name first, just like a typed name. This preserves saved flavors and original arrangements. If the name gives no clues, the engine tries the short article description, then the photo traits. The scanner does not fetch article HTML or send the original photo to Wikipedia. Only generated keywords and article titles are used for lookup. The browser needs HTTPS access to `en.wikipedia.org`, `thumb.wikimedia.org` and `upload.wikimedia.org`. Closing the dialog terminates the worker.
+
+When comparison is disabled, unavailable or inconclusive, the scanner tries an already available [multimodal Prompt API](https://developer.chrome.com/docs/ai/prompt-api) session on a 512 × 512 crop. It can suggest names outside the library. If unavailable, the scanner combines independent [form and appearance cues](assets/vision/features.json) from the same TinyCLIP pass to describe the treat and estimate its sensory traits. Saved profiles and exact library entries take priority. Weak evidence leaves the name open for correction. **Search Google Images** opens a text search in a new tab only on request. Only the displayed search terms go into the URL.
+
+The bundled classifier uses [TinyCLIP ViT-40M/32](https://huggingface.co/wkcn/TinyCLIP-ViT-40M-32-Text-19M-LAION400M) and the WASM build of [ONNX Runtime Web 1.22.0](https://www.npmjs.com/package/onnxruntime-web/v/1.22.0). See the [model license](assets/vision/TinyCLIP-LICENSE.txt), [runtime license](assets/vision/ort-license.txt) and [notices](assets/vision/ThirdPartyNotices.txt).
+
+To change the label set, edit `tools/build-scanner.py`. Download [the pinned ONNX export](https://huggingface.co/onnx-community/TinyCLIP-ViT-40M-32-Text-19M-LAION400M-ONNX/tree/737108a175dc6c043d9e64cf738baa91a272f7cb) files `onnx/model_int8.onnx` (save as `model.onnx`) and `tokenizer.json` into one temporary directory. In a Python 3.12 environment with numpy, onnx, onnxruntime and tokenizers 1.0.0, run `python tools/build-scanner.py /path/to/directory`. It embeds the text vectors into the image model so the browser can skip the text encoder. Deploy the new model, names, features and search terms together.
+
+## Optional recognition and media override
+
+Define an async function at `window.samsora.getExperience` before `app.js` runs to replace the local scanner. The frontend calls the function only after a user presses **Scan treat** on a reviewed photo or selects a sample. Update the privacy text before using a service that receives photos.
 
 | Input | Meaning |
 | --- | --- |
@@ -55,6 +71,8 @@ Return an object with a `name` string and the relevant media fields below. Retur
 Use static images or user-controlled video for visuals. The UI uses native media controls without autoplay. Return only a name to use the built-in generator. A provided media URL takes precedence for that channel. Closing the result stops playback, cancels work and releases temporary media URLs.
 
 ## Checks
+
+Run `node tests/scanner.test.mjs` to check the recognition labels, ranking and rejection of uncertain images. With the local server above running, Chrome installed and Playwright available to Node, run `node tests/scanner.browser.cjs` to exercise the full scanner with a simulated camera, the bundled pastry illustrations and controlled Wikipedia responses, including opt-out and offline behavior.
 
 Run `node tests/sound.test.js` for the offline engine suite, including all 256 boolean combinations, carbonation checks, original arrangements, and simulated device and server AI.
 

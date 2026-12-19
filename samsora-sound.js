@@ -603,6 +603,8 @@ function legacyLocal(name){
   [/\b(?:custard|puddings?|milkshakes?|shakes?|flan|tiramisu|mousse|gelato|ice cream|nice cream|soft serve|cheesecakes?|buttercream|hot chocolate|chocolate milk|floats?|panna cotta)\b/,'sweet rich creamy'],
   [/\b(?:milk|cream|creamy|yogh?urt|smoothie|lassi)\b/,'creamy'],
   [/\b(?:rich|buttery|peanut butter|coconut cream|full fat)\b/,'rich'],
+  [/\b(?:croissants?|puff pastry|flaky pastry|viennoiserie)\b/,'rich crunchy'],
+  [/\b(?:apple pie|fruit pie|fruit tart|cherry pie|lemon tart)\b/,'sweet tart rich crunchy'],
   [/\b(?:tartness|tangy|sour|tamarind|lemons?|limes?|citrus|passion ?fruit|cranberr(?:y|ies)|grapefruits?)\b/,'tart'],
   [/\b(?:pineapples?|raspberr(?:y|ies)|kiwi|oranges?|lemonade|skittles)\b/,'sweet tart'],
   [/\b(?:bitter|bittersweet|dark chocolate|unsweetened cocoa|coffee|espresso|matcha|cacao nibs?)\b/,'bitter'],
@@ -738,7 +740,7 @@ function forget(name){
  return saved(key)===null
 }
 const profiles=new Map()
-async function analyze(name,{endpoint='',signal,device=true}={}){
+async function analyze(name,{endpoint='',signal,device=true,photoTraits}={}){
  const key=normalize(name), personal=saved(key)
  if(signal?.aborted)throw new DOMException('Stopped','AbortError')
  const index=referenceNames.indexOf(key)
@@ -753,6 +755,12 @@ async function analyze(name,{endpoint='',signal,device=true}={}){
  const info=localInfo(key)
  const hint=info.corrections.length?' · Interpreted as '+info.fixed:''
  if(vocabulary.has(info.fixed)||known.has(info.fixed))return {...recipe(info.profile),source:'Local estimate'+hint}
+ // Use the photo estimate only after checking personal and exact library
+ // profiles. Do not send photo-derived descriptions to a name endpoint.
+ if(photoTraits){
+  const profile=enforce(key,traits(...photoTraits))
+  return {...recipe(profile),source:'Photo estimate',needsDescription:!Object.values(profile).some(Boolean)}
+ }
  const server=Boolean(endpoint&&typeof location!=='undefined'&&/^https?:$/.test(location.protocol))
  const cacheKey=JSON.stringify([server?endpoint:'',device,key])
  if(profiles.has(cacheKey)){

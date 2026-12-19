@@ -113,6 +113,7 @@ async function startCamera() {
     }
     camera = stream;
     const video = document.createElement('video');
+    if (!getExperience) video.className = 'scan-frame';
     video.playsInline = true;
     video.muted = true;
     video.srcObject = camera;
@@ -123,7 +124,7 @@ async function startCamera() {
     stage.append(video);
     await video.play();
     if (signal.aborted) return;
-    statusText.textContent = 'Center one treat in the frame.';
+    statusText.textContent = 'Center one treat in the frame. Move close enough to see the details.';
     const take = action('Take photo', () => {
       const frame = document.createElement('canvas');
       frame.width = video.videoWidth;
@@ -164,24 +165,150 @@ async function reviewPhoto(photo, fromCamera) {
     return;
   }
   if (signal.aborted) return;
+  const scan = { photo, image, fromCamera, choices: [] };
+  if (!getExperience) image.className = 'scan-frame';
   stage.append(image);
-  if (getExperience) {
-    statusText.textContent = 'Ready to send this photo for recognition?';
-    action('Scan treat', () => showResult({ photo }, image, 'Your treat'), true);
-  } else {
-    statusText.textContent = 'Your photo stays on this device. What treat is in the picture?';
-    const form = $('#treat-form').cloneNode(true);
-    form.removeAttribute('id');
-    form.querySelector('#browse-library').remove();
-    const field = form.querySelector('input');
-    field.id = 'photo-name';
-    form.querySelector('label').htmlFor = field.id;
-    form.querySelector('button').removeAttribute('aria-haspopup');
-    media.append(form);
-    bindEntry(form, name => showResult({}, image, name));
-    field.focus();
+  statusText.textContent = getExperience
+    ? 'Ready to send this photo for recognition?'
+    : 'Is one treat clearly visible? Samsora scans this square on your device.';
+  if (!getExperience) {
+    const label = element('label', '', 'option web-option');
+    const online = element('input');
+    online.type = 'checkbox';
+    online.checked = scan.online = true;
+    online.onchange = () => { scan.online = online.checked; };
+    label.append(online, 'Compare with web photos if unsure');
+    media.append(label, element('p', 'Wikipedia receives search words only. Your photo stays here. The first scan loads about 52 MB.', 'fine'));
   }
+  action('Scan treat', () => scanPhoto(scan), true).classList.add('scan-action');
+  replacePhotoAction(fromCamera);
+  action('Enter name instead', () => choosePhotoTreat(scan));
+}
+
+function replacePhotoAction(fromCamera) {
   action(fromCamera ? 'Retake photo' : 'Choose another photo', fromCamera ? startCamera : chooseFile);
+}
+
+async function scanPhoto(scan) {
+  const { photo, image } = scan;
+  const signal = showScreen('Scanning treat', getExperience ? 'Looking for a match…' : 'Loading the scanner…');
+  image.classList.remove('mini');
+  stage.append(image);
+  action('Enter name instead', () => choosePhotoTreat(scan));
+  replacePhotoAction(scan.fromCamera);
+  try {
+    if (getExperience) {
+      const result = await getExperience({ photo, mode: preferences.mode, signal });
+      if (signal.aborted) return;
+      if (result?.name) return showResult({ scan, result, suggested: true }, image, result.name);
+    } else {
+      const progress = element('progress', '', 'scan-progress');
+      progress.setAttribute('aria-label', 'Loading recognition files');
+      media.append(progress);
+      const { recognize } = await import('./scan.mjs');
+      const result = await recognize(image, signal, ({ fraction, matching, interpreting, searching }) => {
+        if (signal.aborted) return;
+        if (searching) {
+          statusText.textContent = 'Comparing your treat with photos from Wikipedia…';
+        } else if (interpreting) {
+          statusText.textContent = 'Looking at the shape, topping and texture…';
+        } else if (matching) {
+          progress.remove();
+          statusText.textContent = 'Matching your photo to the treat library…';
+        } else if (fraction != null) progress.value = fraction;
+      }, scan.online);
+      if (signal.aborted) return;
+      scan.choices = result.choices;
+      if (result.match) return showResult({ scan, suggested: true }, image, result.match);
+      scan.estimate = result.estimate;
+      scan.web = result.web;
+      scan.alternatives = result.alternatives || [];
+      scan.choices = [...new Set([...scan.alternatives.map(item => item.name), ...scan.choices])];
+      scan.unavailable = result.unavailable;
+      if (result.web) return showResult({ scan, web: result.web }, image, result.web.name);
+      if (result.estimate) {
+        return showResult({ scan, estimate: result.estimate }, image, result.estimate.name);
+      }
+    }
+    choosePhotoTreat(scan, scan.unavailable ? 'Web photos unavailable. Choose a suggestion or enter a name.' : scan.choices.length
+      ? 'These are the closest matches. Choose one or enter a name.'
+      : 'No clear match. Try a closer photo, or describe the treat below to search for similar images.');
+  } catch {
+    if (!signal.aborted) choosePhotoTreat(scan, 'Couldn’t finish the scan. Check your connection or enter a name.', true);
+  }
+}
+
+// Only the visible description goes into the search URL. The visitor opens
+// the search in another tab and can come back to correct the name.
+function imageSearch() {
+  const link = element('a', 'Search Google Images', 'inline');
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  const block = element('div', '', 'photo-search');
+  const hint = element('span', '', 'fine');
+  block.append(link, hint);
+  return {
+    block,
+    update(query) {
+      link.textContent = query ? 'Search Google Images' : 'Open Google Images';
+      if (!query) {
+        link.href = 'https://images.google.com/';
+        hint.textContent = 'Type a description above to search by text. No photo is sent when you open Google Images.';
+        return;
+      }
+      const url = new URL('https://www.google.com/search');
+      url.searchParams.set('udm', '2');
+      url.searchParams.set('q', query);
+      link.href = url.href;
+      hint.textContent = 'Opens a new tab with “' + query + '”. Your photo stays on this device.';
+    }
+  };
+}
+
+function choosePhotoTreat(scan, message = '', retry = false) {
+  showScreen('Choose your treat', message);
+  scan.image.classList.add('mini');
+  stage.append(scan.image);
+  const select = name => {
+    const web = name === scan.web?.name ? scan.web : scan.alternatives?.find(item => item.name === name);
+    if (web) return showResult({ scan, web }, scan.image, name);
+    const estimate = name === scan.estimate?.name ? scan.estimate : null;
+    return showResult({ scan, estimate }, scan.image, name);
+  };
+  const search = imageSearch();
+  const list = element('ul', '', 'library-list');
+  list.setAttribute('aria-label', 'Treat suggestions');
+  const form = $('#treat-form').cloneNode(true);
+  form.removeAttribute('id');
+  form.querySelector('#browse-library').remove();
+  const field = form.querySelector('input');
+  field.id = 'photo-name';
+  field.value = '';
+  form.querySelector('label').htmlFor = field.id;
+  form.querySelector('label').textContent = 'Name or describe the treat';
+  field.placeholder = 'e.g. spiral pastry';
+  form.querySelector('button').removeAttribute('aria-haspopup');
+  bindEntry(form, select);
+  function refresh() {
+    const query = field.value.trim();
+    search.update(query || scan.web?.name || scan.estimate?.name || scan.choices[0]);
+    const names = query
+      ? SamsoraSound.searchLibrary(query).slice(0, 4).map(item => item.name)
+      : [...new Set([scan.web?.name, scan.estimate?.name, ...scan.choices].filter(Boolean))];
+    list.replaceChildren();
+    for (const name of names) {
+      const item = element('li');
+      const button = element('button', name);
+      button.onclick = () => select(name);
+      item.append(button);
+      list.append(item);
+    }
+  }
+  refresh();
+  field.addEventListener('input', refresh);
+  media.append(form, list, search.block);
+  if (retry) action('Try scan again', () => scanPhoto(scan), true);
+  replacePhotoAction(scan.fromCamera);
 }
 
 function bindEntry(form, submit) {
@@ -331,24 +458,47 @@ async function showResult(input, image, name, mix = null) {
     action('Try another treat', () => viewer.close(), true);
   }
 
-  // Only the existing review action sends a photo to a configured service.
-  // A returned name is enough to synthesize sound if no recording was supplied.
+  if (input.scan) {
+    const change = element('button', 'Change treat', 'inline');
+    change.onclick = () => choosePhotoTreat(input.scan);
+    const source = input.web ? 'Possible web match' : input.estimate ? 'Photo estimate' : input.suggested ? 'Suggested match' : 'Your selection';
+    const match = element('div', source, 'photo-match');
+    match.append(change);
+    media.append(match);
+    if (input.web) {
+      const article = element('a', 'View on Wikipedia ↗', 'inline');
+      article.href = 'https://en.wikipedia.org/?curid=' + input.web.pageid;
+      article.target = '_blank';
+      article.rel = 'noopener noreferrer';
+      const details = element('div', '', 'photo-search');
+      if (input.web.description) details.append(element('p', input.web.description, 'fine'));
+      details.append(article);
+      media.append(details);
+    } else if (input.estimate) {
+      if (input.scan.unavailable) media.append(element('p', 'Web photos unavailable. Showing an on-device estimate.', 'fine'));
+      if (input.scan.alternatives.length) {
+        const choices = element('div', '', 'treat-picks');
+        choices.append(element('span', 'Similar web photos'));
+        for (const web of input.scan.alternatives) {
+          const button = element('button', web.name);
+          button.onclick = () => showResult({ scan: input.scan, web }, image, web.name);
+          choices.append(button);
+        }
+        media.append(choices);
+      }
+      const search = imageSearch();
+      search.update(input.estimate.name);
+      media.append(search.block);
+    }
+  }
+
   let data = input.result;
-  if (!data && getExperience && (input.photo || sample)) {
+  if (!data && getExperience && sample) {
     try {
       data = await getExperience({ ...input, mode, signal });
       if (signal.aborted) return;
-      if (!data?.name && !sample) {
-        statusText.textContent = 'No treat found. Try another photo or enter a name.';
-        return;
-      }
     } catch {
       if (signal.aborted) return;
-      if (!sample) {
-        statusText.textContent = 'Could not load this experience. Check your connection and try again.';
-        action('Try again', () => showResult(input, image, name));
-        return;
-      }
     }
   }
   const label = data?.name || name;
@@ -369,13 +519,27 @@ async function showResult(input, image, name, mix = null) {
     statusText.textContent = description || 'Ready to explore.';
     return;
   }
-  const next = { sampleId: input.sampleId, libraryQuery: input.libraryQuery, result: data || {} };
+  const next = { ...input, result: data || {} };
   const remix = updated => showResult(next, image, name, updated);
   try {
-    const info = mix || await SamsoraSound.analyze(nameToMix, {
-      signal, endpoint: window.samsora?.flavorEndpoint || ''
+    let info = mix || await SamsoraSound.analyze(nameToMix, {
+      signal, endpoint: window.samsora?.flavorEndpoint || '', photoTraits: input.estimate?.traits
     });
     if (signal.aborted) return;
+    // Keep the exact name for originals, saved flavors and captions. For
+    // unfamiliar names, let the text engine interpret the article summary.
+    if (info.needsDescription && input.web?.description) {
+      const words = (nameToMix + ' ' + input.web.description).slice(0, 100);
+      info = await SamsoraSound.analyze(words, { signal, device: false });
+      if (signal.aborted) return;
+    }
+    // A more precise name found through search may itself be unfamiliar.
+    // Keep the photo's mix if the new name supplies no usable flavor clues.
+    if (info.needsDescription && input.scan?.estimate && !input.estimate) {
+      info = await SamsoraSound.analyze(nameToMix, { signal, photoTraits: input.scan.estimate.traits });
+      if (signal.aborted) return;
+      if (!info.needsDescription) info.note = 'Using the flavors estimated from your photo.';
+    }
     statusText.textContent = info.needsDescription
       ? 'We don’t know this treat yet. Choose its flavors below or try a more descriptive name.'
       : description;

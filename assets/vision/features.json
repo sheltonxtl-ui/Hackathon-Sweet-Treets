@@ -1,0 +1,249 @@
+[
+  {
+    "group": "form",
+    "label": "pastry",
+    "traits": [
+      "rich"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "sweet bun",
+    "traits": [
+      "rich",
+      "chewy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "sandwich cookie",
+    "traits": [
+      "crunchy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "cake",
+    "traits": [
+      "rich"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "pie",
+    "traits": [
+      "rich",
+      "crunchy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "candy",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "chocolate confection",
+    "traits": [
+      "rich"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "dessert balls",
+    "traits": [
+      "rich"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "jelly dessert",
+    "traits": [
+      "chewy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "frozen dessert",
+    "traits": [
+      "creamy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "dessert cup",
+    "traits": [
+      "creamy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "pudding",
+    "traits": [
+      "creamy",
+      "rich"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "fruit",
+    "traits": [
+      "tart"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "sweet drink",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "sweet snack",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "fruit skewer",
+    "traits": [
+      "tart",
+      "crunchy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "dessert bowl",
+    "traits": [
+      "creamy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "rice dessert",
+    "traits": [
+      "chewy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "sweet fritter",
+    "traits": [
+      "rich",
+      "crunchy"
+    ]
+  },
+  {
+    "group": "form",
+    "label": "dessert roll",
+    "traits": [
+      "rich"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "flaky",
+    "traits": [
+      "rich",
+      "crunchy"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "powdered",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "glazed",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "cream-filled",
+    "traits": [
+      "creamy"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "frosted",
+    "traits": [
+      "creamy",
+      "rich"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "fruit-topped",
+    "traits": [
+      "tart"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "chocolate-coated",
+    "traits": [
+      "bitter",
+      "rich"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "crunchy",
+    "traits": [
+      "crunchy"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "layered",
+    "traits": [
+      "rich"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "chewy",
+    "traits": [
+      "chewy"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "colorful",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "caramelized",
+    "traits": [
+      "crunchy",
+      "rich"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "striped",
+    "traits": [
+      "sweet"
+    ]
+  },
+  {
+    "group": "detail",
+    "label": "sugar-coated",
+    "traits": [
+      "crunchy"
+    ]
+  }
+]
