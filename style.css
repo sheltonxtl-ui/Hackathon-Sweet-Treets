@@ -776,3 +776,28 @@ summary::marker{color:var(--berry)}
   .roomy #viewer .close { top:6px; right:6px }
   .roomy #viewer .flavor-list li { padding-inline:.55em }
 }
+
+/* Match the camera and review crop to the square used for recognition. */
+#stage .scan-frame {
+  width:min(100%,36dvh); aspect-ratio:1; object-fit:cover;
+  margin-inline:auto; border:1px solid var(--rule);
+}
+#stage .scan-frame.mini { width:min(100%,135px,36dvh); height:auto }
+.scan-progress { width:100%; height:12px; margin-top:14px; accent-color:var(--berry) }
+.photo-match {
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 12px;
+  align-items:center; color:var(--muted); font-size:.95rem;
+}
+.photo-match .inline { min-height:44px }
+#options:has(.scan-action) {
+  display:flex; flex-wrap:wrap; justify-content:space-evenly; column-gap:12px;
+}
+#options .scan-action { margin-top:6px }
+.photo-search {
+  margin:4px 0 12px; padding:8px 14px 12px;
+  background:var(--blush); border-radius:14px; overflow-wrap:anywhere;
+}
+.photo-search .inline { display:inline-flex; align-items:center; min-height:44px }
+.photo-search .fine { display:block; margin-top:0 }
+#media .web-option { margin-top:12px; justify-content:flex-start; font-weight:750 }
+#media .web-option + .fine { margin-top:4px }
