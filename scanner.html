@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffbf5">
+  <title>Treat scanner · Samsora</title>
+  <link rel="icon" href="assets/cherries.svg">
+  <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Choose sound, visuals, or both. Review a photo or explore a sample treat.">
+  <script defer src="site.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body data-page="scanner">
+  <noscript><a href="index.html">Home</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></noscript>
+<main class="wrap" id="main" tabindex="-1">
+    <section id="scanner" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">Scan a<br> <em>sweet treat<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
+        <p class="subtitle">Take or upload a photo to turn your treat into sounds, colors, and shapes.</p>
+      </div>
+      <div class="art" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <svg class="waves" viewBox="0 0 600 500" fill="none">
+          <path d="M2 268C38 268 37 258 54 258S72 300 95 300S108 213 133 213S159 305 209 305L387 240Q430 240 450 279T495 238T539 252Q548 272 560 268T598 266"/>
+          <path d="M1 269C36 269 37 241 54 241S74 317 94 317S117 239 134 239S161 292 204 292L386 252Q432 252 448 294T493 218T539 235Q550 285 560 273T598 267"/>
+          <path d="M1 267C32 267 40 284 55 284S73 229 95 229S114 328 143 328S159 260 217 260L386 261Q414 260 453 220T497 269T539 286Q553 247 566 262T599 268"/>
+        </svg>
+        <div class="shortcake"></div>
+        <img class="flourish" src="assets/scan-flourish.svg" alt="" width="600" height="500">
+      </div>
+      <div class="controls">
+        <fieldset>
+          <legend>How would you like to explore?</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="sound"><span><svg aria-hidden="true"><use href="#sound"/></svg>Sound</span></label>
+            <label><input type="radio" name="mode" value="visual"><span><svg aria-hidden="true"><use href="#eye"/></svg>Visuals</span></label>
+            <label><input type="radio" name="mode" value="both" checked><span><svg aria-hidden="true"><use href="#sparkles"/></svg>Both</span></label>
+          </div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn primary" id="open-camera" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Open camera</button>
+          <button class="btn" id="upload-photo"><svg aria-hidden="true"><use href="#upload"/></svg>Upload photo</button>
+        </div>
+      </div>
+    </section>
+    <section class="samples" aria-labelledby="samples-title">
+      <h2 id="samples-title">Try a sample</h2>
+      <div id="treats">
+        <button class="sample" data-id="cookie"><span class="pastry cookie" aria-hidden="true"></span>Cookie<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" data-id="ice-cream"><span class="pastry ice-cream" aria-hidden="true"></span>Ice cream<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" data-id="cupcake"><span class="pastry cupcake" aria-hidden="true"></span>Cupcake<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" data-id="macaron"><span class="pastry macaron" aria-hidden="true"></span>Macaron<svg aria-hidden="true"><use href="#next"/></svg></button>
+      </div>
+    </section>
+    <p class="prototype scanner-note">You’re trying the scanner preview. You can review photos and samples while we build recognition and sensory effects.</p>
+    <noscript>Turn on JavaScript to use the scanner and accessibility settings.</noscript>
+  </main>
+  <input type="file" id="picker" accept="image/*" hidden>
+  <dialog id="how" aria-labelledby="how-title">
+    <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="how-title">How it works</h2>
+    <ol>
+      <li><strong>Choose an experience</strong><p>Pick Sound, Visuals, or Both. Accessibility also offers disability presets, larger text, and contrast controls.</p></li>
+      <li><strong>Show us a treat</strong><p>Take a photo of one treat, upload a picture, or try a sample without using the camera.</p></li>
+      <li><strong>Explore the result</strong><p>Review your photo before scanning. You control when sounds and videos play.</p></li>
+    </ol>
+    <p class="notice prototype">You’re trying an early preview. Photos stay in this tab. Treat recognition, sounds, and visual effects aren’t available yet.</p>
+    <button class="btn primary done">Got it</button>
+  </dialog>
+  <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="message">
+    <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="viewer-title" tabindex="-1"></h2>
+    <div id="stage"></div>
+    <div id="message" role="status"></div>
+    <div id="media"></div>
+    <div id="options"></div>
+  </dialog>
+</body>
+</html>

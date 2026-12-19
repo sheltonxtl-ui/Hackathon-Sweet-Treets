@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 480" fill="none">
+  <defs>
+    <linearGradient id="glaze" x2=".28" y2="1">
+      <stop stop-color="#ffb8c6"/><stop offset="1" stop-color="#ff88a3"/>
+    </linearGradient>
+    <linearGradient id="dough" x2="0" y2="1">
+      <stop stop-color="#ffdf88"/><stop offset="1" stop-color="#ffb45e"/>
+    </linearGradient>
+    <path id="star" d="M0-25Q3-4 20 0Q3 4 0 25Q-3 4-20 0Q-3-4 0-25Z"/>
+    <g id="ear">
+      <rect x="-29" y="-42" width="45" height="83" rx="22" fill="#cb503c"/>
+      <path d="M-24 4v-20q0-13 13-17" stroke="#ffb87c" stroke-width="5"/>
+      <rect x="-13" y="-54" width="43" height="107" rx="20" fill="#ff9667"/>
+      <path d="M-8 27q19 18 33-5v11c0 20-31 21-33 1Z" fill="#e35c42" stroke="none"/>
+      <path d="M-3-16v-15q0-11 9-12" stroke="#ffdeb4" stroke-width="5.5"/>
+    </g>
+    <g id="eye">
+      <ellipse rx="13" ry="18" fill="#48271f" stroke="none"/>
+      <circle cx="-3" cy="-6" r="4.6" stroke="none" fill="white"/>
+      <circle cx="4" cy="5" r="2" stroke="none" fill="white"/>
+    </g>
+  </defs>
+  <ellipse cx="272" cy="410" rx="126" ry="14" fill="#e49760" opacity=".56"/>
+  <g stroke="#48271f" stroke-linecap="round" stroke-linejoin="round" stroke-width="5.5">
+    <g transform="rotate(-11 270 238)">
+      <!-- Headband -->
+      <path d="M108 227C105 4 429-10 432 227L407 229C400 27 128 46 133 229Z" fill="#f77b55"/>
+      <path d="M134 150C161 82 242 50 311 71" stroke="#ffdeb4" stroke-width="6"/>
+      <path d="M326 76l8 4" stroke="#ffdeb4" stroke-width="6"/>
+      <path d="M107 230l2-32q1-16 15-15l16 1 2 47m290 1-2-34q-2-16-16-15l-14 1-2 47" fill="#ba4a3c"/>
+      <!-- Toasted rim -->
+      <path d="M118 247C118 156 186 117 272 117S421 162 421 247C421 331 358 379 270 379S118 331 118 247Z" fill="url(#dough)"/>
+      <path d="M126 274C143 323 197 352 271 352Q381 351 413 276C383 409 150 408 126 274Z" fill="#ef8748" stroke="none"/>
+      <path d="M143 283Q157 319 207 332M220 336l6 1" stroke="#ffe497" stroke-width="8"/>
+      <path d="M167 325l2 1m11 12 1 1m186-9 2-1m-11 10 1-1m-49 19h1" stroke="#be603b" stroke-width="4"/>
+      <!-- Icing -->
+      <path d="M119 250C111 228 121 188 146 161C170 134 217 106 270 108C329 106 375 133 400 168C417 192 427 221 418 253C412 274 402 267 394 283C383 310 367 286 354 304C334 332 325 302 299 323C281 338 273 311 251 325C230 339 217 309 198 313C178 317 181 296 162 296C139 296 149 271 134 269Q122 267 119 250Z" fill="url(#glaze)"/>
+      <path d="M126 232Q129 254 141 257C159 262 148 285 168 284C184 284 187 305 199 301C223 294 230 324 249 312C275 295 280 328 298 311C317 294 335 317 347 297C363 273 378 300 389 274C396 259 408 263 416 234C414 270 399 259 391 282C381 302 367 281 352 302C334 326 320 302 297 321C281 334 270 307 249 323C230 335 216 305 197 310C181 313 181 292 161 293C144 292 152 269 135 266Q122 264 126 232Z" stroke="none" fill="#ed577d"/>
+      <path d="M150 195C162 160 208 132 240 131M254 129l10-1" stroke="#ffdbeb" stroke-width="11"/>
+      <path d="M227 205C228 180 250 170 273 170C296 170 316 183 315 202C314 220 298 228 271 228S226 219 227 205Z" fill="#d57340"/>
+      <path d="M233 209Q270 184 309 209Q301 225 270 225T233 209" fill="#ffbf69" stroke="none"/>
+      <path d="M239 232q31 16 63 0" stroke="#ffd0e2" stroke-width="6"/>
+      <!-- Sugar sprinkles -->
+      <g stroke-width="8">
+        <path d="M191 188l11-12m153 29 12 10M274 302l12 1" stroke="#ffeb72"/>
+        <path d="M219 149l12 6m103 24 12-9m-164 91 8 9" stroke="#fff6ee"/>
+        <path d="M284 136l10 10M168 221l14 3m175 47 9-9" stroke="#764bc6"/>
+        <path d="M254 145l10-6m-66 75 3 8m116 76 10-6m42-116 7 10" stroke="#e93c75"/>
+        <path d="M317 148l13 5m-172 92 7 7m206-17 12-2m-162 52 9 6" stroke="#59e2dd"/>
+      </g>
+      <g fill="white" stroke="none"><circle cx="351" cy="189" r="4"/><circle cx="201" cy="154" r="4"/><circle cx="211" cy="197" r="3"/><circle cx="252" cy="304" r="4"/><circle cx="341" cy="282" r="3.5"/></g>
+      <!-- Face and ear cushions -->
+      <g fill="#ff518c" stroke="none">
+        <ellipse cx="208" cy="270" rx="18" ry="10"/><ellipse cx="337" cy="270" rx="18" ry="10"/>
+      </g>
+      <use href="#eye" x="224" y="250"/><use href="#eye" x="320" y="250"/>
+      <path d="M256 265c3 21 30 21 33 0" stroke-width="7"/>
+      <use href="#ear" transform="translate(123 247) rotate(-8)"/>
+      <use href="#ear" transform="translate(417 247) scale(-1 1) rotate(-8)"/>
+    </g>
+    <g stroke-width="3.7">
+      <use href="#star" transform="translate(91 165) rotate(6) scale(1.16)" fill="#ffe476"/>
+      <use href="#star" transform="translate(448 328) rotate(6) scale(1.17)" fill="#ffe476"/>
+      <use href="#star" transform="translate(105 369) scale(.65)" fill="white" stroke-width="5"/>
+      <use href="#star" transform="translate(467 290) scale(.48)" fill="white" stroke-width="6"/>
+      <use href="#star" transform="translate(374 66) scale(.58)" fill="white" stroke-width="5"/>
+      <path d="M438 106v36c-15-4-26 7-20 16 6 8 28 3 28-10v-29l27-7v22c-14-3-25 7-19 16 6 9 27 2 27-9V94Z" transform="rotate(9 450 130)" fill="#ff8dba"/>
+      <path d="M67 252v40c-22-6-31 17-14 20q22 2 22-17v-26q10 1 16 7-1-16-24-24Z" transform="rotate(-15 66 280)" fill="#7ec8b2"/>
+      <path d="M113 115l-7-11m21 4-1-11M403 368l6 9m6-18 13 4" stroke-width="5"/>
+    </g>
+  </g>
+</svg>

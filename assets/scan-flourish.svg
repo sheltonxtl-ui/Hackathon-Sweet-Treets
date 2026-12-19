@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="glint" d="M0-23C1-6 4-2 16 0C4 2 2 5 0 23C-2 6-4 2-16 0C-3-2-1-7 0-23Z"/>
+    <path id="note" d="M1 1Q0-28 -2-48C0-39 22-38 16-22Q14-31 3-32L4-1C4 10-17 14-17 5Q-16-5 1 1Z"/>
+  </defs>
+  <g stroke="#b9843b" stroke-width="2.1">
+    <use href="#glint" x="145" y="135"/>
+    <use href="#glint" transform="translate(167 116) scale(.46)"/>
+    <use href="#glint" transform="translate(517 326) rotate(8) scale(.94)"/>
+    <use href="#glint" transform="translate(539 304) scale(.55)"/>
+  </g>
+  <g fill="#a84447" stroke="#a84447" stroke-width="1.2">
+    <use href="#note" transform="translate(102 219) rotate(-13) scale(.82)"/>
+    <path d="M493 161l-3-43 39-12 3 44c2 9-17 15-18 8-2-7 10-11 15-10l-2-33-33 10 2 37c1 11-20 13-18 6 1-5 9-9 15-7Z" transform="rotate(12 506 135)"/>
+  </g>
+  <g stroke-width="2.5" stroke="#bd5b46">
+    <path d="M268 95q-6-10-18-18m30 10q-1-14-5-22m-20 43q-7-3-18-5"/>
+  </g>
+</svg>

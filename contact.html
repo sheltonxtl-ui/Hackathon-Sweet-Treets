@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffbf5">
+  <title>Contact · Samsora</title>
+  <link rel="icon" href="assets/cherries.svg">
+  <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Email the Samsora team about accessibility, questions, or feedback on the scanner preview.">
+  <script defer src="site.js"></script>
+  <script defer src="contact.js"></script>
+</head>
+<body data-page="contact">
+  <noscript><a href="index.html">Home</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></noscript>
+<main id="main" class="wrap contact-page" tabindex="-1">
+    <section class="page-intro">
+      <p class="eyebrow">Contact</p>
+      <h1>We’d love to <em>hear from you</em></h1>
+      <p class="subtitle">Have a question or idea? Tell us about it, or let us know if you had trouble using the scanner.</p>
+      <a class="text-link email" href="mailto:shelton.xtl@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>shelton.xtl@gmail.com</a>
+      <div class="contact-art" aria-hidden="true"><span class="pastry macaron"></span><span class="pastry cupcake"></span></div>
+    </section>
+    <form id="contact-form" hidden>
+      <h2>Write a message</h2>
+      <label for="topic">What’s this about?</label>
+      <select id="topic">
+        <option>General question</option><option>Accessibility feedback</option><option>Scanner issue</option><option>Idea for Samsora</option><option>Privacy request</option>
+      </select>
+      <label for="note">Your message</label>
+      <textarea id="note" rows="6" required maxlength="1000" aria-describedby="privacy-hint" placeholder="What would you like us to know?"></textarea>
+      <p class="caption" id="privacy-hint">Please leave out sensitive personal or health details.</p>
+      <button class="btn primary" type="submit">Open email app <svg aria-hidden="true"><use href="#next"/></svg></button>
+      <p class="caption" role="status" id="draft-status">You can review your draft before sending it in your email app.</p>
+    </form>
+  </main>
+</body>
+</html>
