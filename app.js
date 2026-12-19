@@ -48,6 +48,7 @@ function showScreen(heading, message = '') {
 }
 
 viewer.addEventListener('close', () => {
+  if (viewer.open) return;
   resetViewer();
   releasePhoto();
 });
@@ -171,6 +172,7 @@ async function reviewPhoto(photo, fromCamera) {
     statusText.textContent = 'Your photo stays on this device. What treat is in the picture?';
     const form = $('#treat-form').cloneNode(true);
     form.removeAttribute('id');
+    form.querySelector('#browse-library').remove();
     const field = form.querySelector('input');
     field.id = 'photo-name';
     form.querySelector('label').htmlFor = field.id;
@@ -199,6 +201,45 @@ function bindEntry(form, submit) {
   };
 }
 bindEntry($('#treat-form'), name => showResult({}, null, name));
+
+function showLibrary(query = '', previousName) {
+  const quiet = preferences.mode === 'visual';
+  showScreen($('#browse-library').textContent);
+  const label = element('label', 'Search by treat name', 'library-search');
+  const search = element('input');
+  search.type = 'search';
+  search.maxLength = 100;
+  search.placeholder = 'Try chocolate or mochi';
+  search.value = query;
+  label.append(search);
+  const count = element('p', '', 'fine');
+  count.setAttribute('role', 'status');
+  const list = element('ul', '', 'library-list');
+  media.append(label, count, list);
+  function refresh() {
+    const matches = SamsoraSound.searchLibrary(search.value);
+    const shown = matches.slice(0, 10);
+    count.textContent = !search.value.trim() ? 'Samsora originals'
+      : !matches.length ? 'No matches. Try a shorter name or close the library to enter your own treat.'
+      : matches.length > shown.length ? 'Showing 10 of ' + matches.length + ' matches. Keep typing to narrow the list.'
+      : matches.length + (matches.length === 1 ? ' match' : ' matches');
+    list.replaceChildren();
+    for (const { name, instrument } of shown) {
+      const item = element('li');
+      const button = element('button');
+      button.append(element('span', name));
+      if (!quiet && instrument) button.append(element('small', instrument));
+      button.onclick = () => showResult({ libraryQuery: search.value }, null, name);
+      item.append(button);
+      list.append(item);
+      if (name === previousName) button.focus();
+    }
+  }
+  search.oninput = refresh;
+  refresh();
+}
+$('#browse-library').onclick = () => showLibrary();
+
 document.querySelectorAll('.treat-picks button').forEach(button => {
   button.onclick = () => {
     const input = $('#treat-name');
@@ -212,18 +253,22 @@ document.querySelectorAll('.treat-picks button').forEach(button => {
 const sampleLibrary = {
   cookie: {
     flavor: 'Chocolate chip cookie',
+    cues: ['Two crisp snaps.', 'Tiny crumbs patter and fade.', 'Three soft notes step down.'],
     description: 'A round golden cookie with a craggy edge and dark chocolate chips.',
     colors: ['#edb15c', '#ab6026', '#48251e']
   },
   'ice-cream': {
+    cues: ['Two notes glide upward together.', 'A smooth tone slides down.', 'Two high chimes ring out.'],
     description: 'A scoop of strawberry pink ice cream with creamy white streaks on a golden waffle cone.',
     colors: ['#ff9794', '#ffebda', '#bd722f']
   },
   cupcake: {
+    cues: ['Three soft taps.', 'Four rising notes curl upward.', 'High notes sparkle and fade.'],
     description: 'A pink paper wrapper holds a cupcake topped with a swirl of white frosting and a red cherry.',
     colors: ['#ef9e92', '#fff4df', '#ae1228']
   },
   macaron: {
+    cues: ['Three light crackles.', 'A mellow chord swells.', 'Four bell notes drift downward.'],
     description: 'Two pale pistachio green shells sandwich a thick cream filling. Darker green nut pieces dot the top.',
     colors: ['#d0cf70', '#fff0c1', '#758134']
   }
@@ -280,7 +325,11 @@ async function showResult(input, image, name, mix = null) {
     image.classList.add('mini');
     stage.append(image);
   }
-  action('Try another treat', () => viewer.close(), true);
+  if (input.libraryQuery !== undefined) {
+    action('Back to library', () => showLibrary(input.libraryQuery, name), true);
+  } else {
+    action('Try another treat', () => viewer.close(), true);
+  }
 
   // Only the existing review action sends a photo to a configured service.
   // A returned name is enough to synthesize sound if no recording was supplied.
@@ -320,7 +369,7 @@ async function showResult(input, image, name, mix = null) {
     statusText.textContent = description || 'Ready to explore.';
     return;
   }
-  const next = { sampleId: input.sampleId, result: data || {} };
+  const next = { sampleId: input.sampleId, libraryQuery: input.libraryQuery, result: data || {} };
   const remix = updated => showResult(next, image, name, updated);
   try {
     const info = mix || await SamsoraSound.analyze(nameToMix, {
@@ -330,7 +379,8 @@ async function showResult(input, image, name, mix = null) {
     statusText.textContent = info.needsDescription
       ? 'We don’t know this treat yet. Choose its flavors below or try a more descriptive name.'
       : description;
-    await presentTreat({ name: nameToMix, info, synthesize, palette, sample, signal, remix });
+    const backup = sample && { url: 'assets/audio/' + input.sampleId + '.wav', cues: sample.cues };
+    await presentTreat({ name: nameToMix, info, synthesize, palette, sample, backup, signal, remix });
   } catch {
     if (signal.aborted) return;
     statusText.textContent = 'Could not prepare this treat. Try the name with a few flavor words.';
@@ -355,5 +405,7 @@ const sampleButton = [...document.querySelectorAll('.sample')].find(button => bu
 if (sampleButton) {
   sampleButton.focus({ preventScroll: true });
   sampleButton.click();
-  history.replaceState(null, '', location.pathname);
+  const url = new URL(location.href);
+  url.searchParams.delete('sample');
+  history.replaceState(null, '', url);
 }

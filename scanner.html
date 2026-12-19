@@ -43,7 +43,10 @@
           </div>
         </fieldset>
         <form class="treat-form" id="treat-form">
-          <label for="treat-name">Name a treat</label>
+          <div class="entry-heading">
+            <label for="treat-name">Name a treat</label>
+            <button type="button" class="inline" id="browse-library" aria-haspopup="dialog">Sound library</button>
+          </div>
           <div class="treat-entry">
             <input id="treat-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. mango mochi">
             <button class="btn primary" type="submit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sound"/></svg><span>Hear it</span></button>

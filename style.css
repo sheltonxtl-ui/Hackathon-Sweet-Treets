@@ -705,9 +705,20 @@ summary::marker{color:var(--berry)}
 /* Name entry on the home page, scanner and photo review. */
 .hero-actions, #scanner-controls { min-width:0 }
 .treat-form { text-align:left }
-.treat-form > label { display:block; font-weight:780; font-size:1.06rem; margin-bottom:8px }
+.entry-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px; margin-bottom:6px }
+.entry-heading label, .library-search { display:block; font-weight:780; font-size:1.06rem }
+.entry-heading button { min-height:44px }
+.library-search input { display:block; margin-top:8px }
+.library-list { list-style:none; padding:0; margin:8px 0 0 }
+.library-list button {
+  width:100%; min-height:52px; padding:10px 6px; border-top:1px solid var(--rule);
+  justify-content:space-between; flex-wrap:wrap; gap:4px 12px; color:var(--berry); text-align:left;
+}
+.library-list button:hover { background:var(--blush) }
+.library-list small { color:var(--muted); font-size:.92rem; font-weight:600 }
+:is(.targets,.screenReader) :is(.entry-heading button,.library-list button) { min-height:56px }
 .treat-entry { display:flex; gap:10px; flex-wrap:wrap }
-.treat-form .treat-entry input {
+.treat-form .treat-entry input, #viewer .library-search input {
   flex:1 1 12em; min-width:0; width:100%; height:auto; min-height:54px;
   cursor:text; font:600 max(16px,1rem)/1.4 var(--sans); color:var(--ink);
   background:var(--surface); border:1px solid var(--edge); border-radius:14px; padding:.75em 1em;

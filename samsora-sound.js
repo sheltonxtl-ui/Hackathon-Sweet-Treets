@@ -484,11 +484,13 @@ function hasFizz(name){
 // Local flavor vocabulary. These are editable sound-design defaults, not ingredient facts.
 // An exact label has priority over its parts. Phrases are also reusable inside longer descriptions.
 const vocabulary=new Map()
+const displayNames=new Map()
 function words(flags,names){
  const value=traits(...flags.split(' '))
  for(const raw of names.split('|')){
   const key=normalize(raw.trim())
-  if(key)vocabulary.set(key,value)
+  vocabulary.set(key,value)
+  displayNames.set(key,raw.trim())
  }
 }
 words('sweet chewy','licorice|liquorice|licorice twists|liquorice twists|red licorice|red liquorice|licorice laces|licorice ropes|twizzlers|red vines|licorice allsorts|liquorice allsorts|allsorts|good and plenty|red twists|fruit twists|lace candy|fruit leather|fruit roll up|fruit roll ups|fruit by the foot|fruit snacks|gummy|gummies|gummi|gummy bears|gummi bears|gummy worm|gummy worms|gummy sharks|gummy rings|gummy frogs|wine gums|gumdrops|gum drops|gums|jelly babies|jellybeans|jelly bean|jelly beans|jelly tots|jelly belly|jujubes|jujyfruits|dots candy| Swedish fish|haribo|goldbears|gold bears|trolli|mike and ike|hot tamales|starburst|hi chew|hichew|mentos|airheads|air heads|laffy taffy|taffy|saltwater taffy|salt water taffy|chews|fruit chews|tootsie rolls|tootsie roll|cow tales|now and later|milk duds|bubble gum|bubblegum|chewing gum|marshmallow|marshmallows|peeps|nougat|turkish delight|lokum|rahat lokum|loukoumi|mochi|daifuku|dango|warabi mochi|tangyuan|tang yuan|nian gao|tteok|songpyeon|khanom chan|rice cake|kalamay|sapin sapin|biko|puto bumbong|buchi|boba|tapioca pearls|nata de coco|gummy candy|jelly snakes|juju candies|date rolls|taffies|jelly slices|regaliz|lakrits|lakritz|réglisse|liquirizia|甘草糖|麻糬|大福|もち|グミ')
@@ -619,6 +621,20 @@ function legacyLocal(name){
  return enforce(key,p)
 }
 const instruments=['Sweeping bass','Nylon guitar','Bowed viola','Bending pulse waves','Rotating organ','Muted brass','Afterimage']
+// Search the same local names used by analyze. Browsing never runs inference or synthesis.
+const libraryNames = [...new Set([...known.keys(), ...vocabulary.keys()])].sort()
+function searchLibrary(query = '') {
+ let term = ''
+ if (query.trim()) {
+  try { term = normalize(query) } catch { return [] }
+ }
+ const rank = key => key === term ? 0 : referenceNames.includes(key) ? 1 : key.startsWith(term) ? 2 : 3
+ const matches = term ? libraryNames.filter(key => key.includes(term)).sort((a,b) => rank(a) - rank(b)) : referenceNames
+ return matches.map(key => {
+  const label = displayNames.get(key) || key
+  return {name: label[0].toUpperCase() + label.slice(1), instrument: instruments[referenceNames.indexOf(key)]}
+ })
+}
 function recipe(value){
  const profile=readProfile(value)
  const {fizzy,crunchy,creamy,chewy,tart}=profile
@@ -637,7 +653,7 @@ function localInfo(name){
  key=key.replace(/\b(?:nut|peanut|tree nut|almond|hazelnut|dairy|gluten|sugar) free\b/g,' ')
  key=key.trim().replace(/\s+/g,' ')
  const result=traits(), hits=[],left=[]
- const tokens=key.split(' ')
+ const tokens=key ? key.split(' ') : []
  function add(p){for(const f of fields)if(p[f])result[f]=true}
  for(let i=0;i<tokens.length;){
   let found=false
@@ -794,7 +810,10 @@ function render(data,{signal}={}){
   const cancel=()=>finish(new DOMException('Stopped','AbortError'))
   if(signal?.aborted)return cancel()
   signal?.addEventListener('abort',cancel,{once:true})
-  const fallback=()=>{try{finish(null,samsoraWav(p.index,true,p.profile,p.pattern))}catch(err){finish(err)}}
+  const fallback=()=>{
+   if(finished)return
+   try{finish(null,samsoraWav(p.index,true,p.profile,p.pattern))}catch(err){finish(err)}
+  }
   try{
    const src='const tracks='+JSON.stringify(tracks)+';const renderWav='+samsoraWav.toString()+';onmessage=e=>{let p=e.data;let b=renderWav(p.index,true,p.profile,p.pattern);postMessage(b,[b.buffer])}'
    url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}))
@@ -803,6 +822,6 @@ function render(data,{signal}={}){
  })
 }
 
-if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports={fields,readProfile,enforce,local,localInfo,normalize,analyze,recipe,plan,samsoraWav,tracks,known,modelSchema,instructions,modelResult,remember,forget,vocabulary};return}
-window.SamsoraSound={normalize,analyze,render,recipe,remember,forget,tracks:tracks.slice(),fields:fields.slice()}
+if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports={fields,readProfile,enforce,local,localInfo,normalize,analyze,recipe,plan,samsoraWav,tracks,known,modelSchema,instructions,modelResult,remember,forget,vocabulary,searchLibrary};return}
+window.SamsoraSound={normalize,analyze,render,recipe,remember,forget,searchLibrary,tracks:tracks.slice(),fields:fields.slice()}
 })();

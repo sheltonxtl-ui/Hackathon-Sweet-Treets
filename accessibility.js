@@ -144,9 +144,10 @@ function applyPreferences(save = false) {
   root.style.fontSize = preferences.size + '%';
   shortcuts.hidden = !preferences.screenReader;
   $('#mode-name').textContent = modeNames[preferences.mode];
-  const create = $('#treat-form button');
+  const create = $('#treat-form button[type="submit"]');
   if (create) {
     const quiet = preferences.mode === 'visual';
+    $('#browse-library').textContent = quiet ? 'Treat library' : 'Sound library';
     create.querySelector('span').textContent = quiet ? 'See colors' : 'Hear it';
     create.querySelector('use').setAttribute('href', quiet ? '#eye' : '#sound');
   }
@@ -165,7 +166,9 @@ loadSettings();
 const requestedMode = new URLSearchParams(location.search).get('mode');
 if ($('#scanner') && modes.includes(requestedMode)) {
   preferences.mode = requestedMode;
-  history.replaceState(null, '', location.pathname);
+  const url = new URL(location.href);
+  url.searchParams.delete('mode');
+  history.replaceState(null, '', url);
 }
 applyPreferences();
 window.addEventListener('pageshow', event => {

@@ -44,8 +44,15 @@ function checkSound(name,data){
  if(name==='chocolate pudding')assert.equal(events.length,0,events.join(' '))
  console.log(name, '9s, bubble calls',events.filter(e=>e==='bubbles').length)
 }
-const {vocabulary,remember,forget,modelResult}=require('../samsora-sound.js')
+const {vocabulary,remember,forget,modelResult,searchLibrary,normalize}=require('../samsora-sound.js')
+assert.deepEqual(searchLibrary().map(item=>normalize(item.name)),tracks.map(normalize))
+assert.equal(searchLibrary('dark-chocolate')[0].instrument,'Afterimage')
+assert.equal(searchLibrary('CREME BRULEE')[0].name,'Crème brûlée')
+assert.equal(searchLibrary('chocolate')[0].name,'Chocolate')
+assert.deepEqual(searchLibrary('!!!'),[])
+assert.deepEqual(searchLibrary('zorplums'),[])
 for(const word of vocabulary.keys()){
+ assert.equal(normalize(searchLibrary(word)[0].name),word)
  const p=readProfile(local(word))
  assert.ok(Object.values(p).some(Boolean),word)
 }
@@ -68,6 +75,12 @@ assert.ok(local('gulab jamun').sweet)
 assert.ok(local('麻糬').chewy)
 assert.equal(modelResult('noname',{identified:false,...pudding}),null)
 async function interpreterTest(){
+ for(const item of searchLibrary()){
+  const info=await analyze(item.name,{device:false})
+  assert.ok(info.preset)
+  assert.equal(info.instrument,item.instrument)
+ }
+ assert.ok((await analyze('nut-free',{device:false})).needsDescription)
  const original=await analyze('dark chocolate')
  remember('dark chocolate',original.profile)
  assert.deepEqual(plan(await analyze('dark chocolate')),plan(original))

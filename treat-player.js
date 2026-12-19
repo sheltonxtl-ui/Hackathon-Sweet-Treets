@@ -137,15 +137,17 @@ function waveform(buffer) {
   return wave;
 }
 
-async function playControls(name, info, signal, showWave) {
-  const cues = soundCues(info);
+async function playControls(name, info, signal, showWave, backup) {
+  let cues = soundCues(info);
+  const score = element('p', info.instrument + ' · 9 seconds', 'score-name');
   const transcript = element('details');
-  transcript.append(element('summary', 'Sound transcript'), element('p', cues.map(cue => cue[1]).join(' ')));
+  const text = element('p', cues.map(cue => cue[1]).join(' '));
+  transcript.append(element('summary', 'Sound transcript'), text);
   const region = element('div', '', 'sound-controls');
   const state = element('p', 'Creating your sound…', 'render-state');
   state.setAttribute('role', 'status');
   region.append(state);
-  media.append(region, transcript);
+  media.append(score, region, transcript);
   const unavailable = () => {
     if (signal.aborted) return;
     state.textContent = 'Audio unavailable. Read the transcript below.';
@@ -153,21 +155,26 @@ async function playControls(name, info, signal, showWave) {
     transcript.open = true;
   };
   try {
-    const blob = await SamsoraSound.render(info, { signal });
+    let blob;
+    try {
+      blob = await SamsoraSound.render(info, { signal });
+    } catch (error) {
+      if (!backup) throw error;
+    }
     if (signal.aborted) return;
-    const wave = showWave ? waveform(await blob.arrayBuffer()) : null;
+    const wave = showWave && blob ? waveform(await blob.arrayBuffer()) : null;
     if (signal.aborted) return;
-    const url = URL.createObjectURL(blob);
+    const url = blob && URL.createObjectURL(blob);
     const audio = element('audio');
     audio.controls = true;
     audio.preload = 'metadata';
     audio.setAttribute('aria-label', name + ', nine-second soundscape');
-    audio.onerror = unavailable;
     signal.addEventListener('abort', () => {
+      audio.onerror = null;
       audio.pause();
       audio.removeAttribute('src');
       audio.load();
-      URL.revokeObjectURL(url);
+      if (url) URL.revokeObjectURL(url);
     }, { once: true });
     const caption = element('p', '', 'timed-caption');
     caption.hidden = !preferences.captions;
@@ -201,13 +208,29 @@ async function playControls(name, info, signal, showWave) {
     state.classList.add('sound-sr');
     if (wave) region.append(wave);
     region.append(audio, caption, label);
-    audio.src = url;
+    // The original sketches have their own timing and do not reflect custom flavors.
+    function useSketch() {
+      if (signal.aborted) return;
+      audio.onerror = unavailable;
+      wave?.remove();
+      score.textContent = 'Original sample · 6 seconds';
+      state.classList.remove('sound-sr');
+      state.textContent = 'Your mix is unavailable. You can play the original sample instead.';
+      cues = backup.cues.map((line, index) => [index * 2, line]);
+      text.textContent = backup.cues.join(' ');
+      audio.setAttribute('aria-label', name + ', six-second sample');
+      audio.src = backup.url;
+      update();
+    }
+    audio.onerror = backup ? useSketch : unavailable;
+    if (url) audio.src = url;
+    else useSketch();
   } catch {
     unavailable();
   }
 }
 
-async function presentTreat({ name, info, synthesize, palette, sample, signal, remix }) {
+async function presentTreat({ name, info, synthesize, palette, sample, backup, signal, remix }) {
   if (info.needsDescription) {
     adjustFlavors(name, info, remix);
     return;
@@ -221,10 +244,7 @@ async function presentTreat({ name, info, synthesize, palette, sample, signal, r
   else if (/Interpreted as /.test(info.source)) statusText.textContent += ' ' + info.source.split(' · ').pop() + '.';
   media.append(traits);
   const description = palette ? showPalette(active, sample) : sample?.description;
-  if (synthesize) {
-    media.append(element('p', info.instrument + ' · 9 seconds', 'score-name'));
-  }
-  const ready = synthesize && playControls(name, info, signal, palette);
+  const ready = synthesize && playControls(name, info, signal, palette, backup);
   if (synthesize || !sample) adjustFlavors(name, info, remix);
   const read = element('button', 'Read description aloud', 'btn');
   read.setAttribute('aria-haspopup', 'dialog');
