@@ -456,7 +456,7 @@ h2 em{color:var(--berry);font-weight:430}
   .page-intro{padding-block:42px}
   .page-intro h1,.policy h1{font-size:clamp(2.5rem,10vw,3.2rem)}
   .page-intro .subtitle{margin-inline:auto}
-  
+
   .experiences{padding-bottom:40px;gap:18px}
   .experiences article{padding:12px 24px 20px}
   .experiences .mode-art{height:115px}
@@ -801,3 +801,57 @@ summary::marker{color:var(--berry)}
 .photo-search .fine { display:block; margin-top:0 }
 #media .web-option { margin-top:12px; justify-content:flex-start; font-weight:750 }
 #media .web-option + .fine { margin-top:4px }
+
+/* The same mode selector is available before a search on either page. */
+.home-mode { margin-bottom:12px }
+#viewer:has(.flavor-scene) { width:min(590px,94vw) }
+#viewer:has(.flavor-scene) #stage .mini { height:76px; width:90px; margin:0 auto 8px }
+#viewer:has(.flavor-scene) #message:not(:empty) { margin-bottom:12px }
+.experience { margin:10px 0; min-width:0 }
+.flavor-scene { margin:0; min-width:0 }
+.flavor-scene canvas { display:block; width:100%; aspect-ratio:16/9; border-radius:16px 16px 0 0; background:#180e18 }
+#media .flavor-scene .swatches { border:0; margin:0; height:13px; border-radius:0 0 12px 12px }
+#media .flavor-scene canvas[hidden] + .swatches { height:52px; border:1px solid var(--edge); border-radius:12px }
+.flavor-scene figcaption { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:12px 0; color:var(--muted) }
+.flavor-scene strong::first-letter { text-transform:uppercase }
+.scene-dot { display:inline-block; width:1.1rem; height:1.1rem; border:1px solid var(--edge); border-radius:50%; forced-color-adjust:none }
+.scene-hex, .color-choice output { font:600 .9rem/1.5 var(--sans); letter-spacing:.04em }
+.scene-hex { margin-left:auto }
+#media .scene-story { border-bottom:0 }
+.flavor-scene .fine { margin:0 0 12px }
+.playback-panel { min-width:0 }
+.duet .score-name { margin:0 }
+.duet .sound-wave { height:40px; margin:10px 0 }
+.visual-transport, .color-choice { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 12px }
+#media .visual-transport button { min-height:46px; width:auto; padding:8px 18px; margin:0 }
+#media .visual-transport input { flex:1 0 6rem; min-width:0; width:100%; margin:0; height:42px }
+.visual-transport output { font-weight:700; font-variant-numeric:tabular-nums }
+.color-choice { border-top:1px solid var(--rule); margin:8px 0 0; padding:12px 0; font-weight:750 }
+#media .color-choice input { border:1px solid var(--edge); border-radius:9px; padding:3px; height:44px; width:64px; background:var(--surface) }
+#media .color-choice button { margin:0 0 0 auto }
+@media(min-width:880px) {
+  html:not(.roomy):not(.screenReader) #viewer:has(.duet) { width:min(940px,94vw) }
+  html:not(.roomy):not(.screenReader) .duet { display:grid; grid-template-columns:minmax(0,1.32fr) minmax(0,1fr); gap:28px }
+  html:not(.roomy):not(.screenReader) #viewer:has(.duet) #stage:has(.mini) { float:right; margin:-6px 0 6px 18px }
+  html:not(.roomy):not(.screenReader) #viewer:has(.duet) .experience { clear:both }
+  html:not(.roomy):not(.screenReader) #viewer:has(.duet) #media > .btn,
+  html:not(.roomy):not(.screenReader) #viewer:has(.duet) #options button.btn { min-height:48px; margin-top:12px }
+}
+@media(max-width:879px) {
+  .duet .sound-wave { display:none }
+  .duet .score-name { margin-top:10px }
+  .duet { display:flex; flex-direction:column }
+  .duet .flavor-scene { display:contents }
+  .duet .scene-story { order:2 }
+  #media .duet .scene-story { border-top:none }
+  .duet .flavor-scene figcaption { padding-bottom:0 }
+}
+@media(max-width:520px) {
+  .roomy #viewer:has(.flavor-scene) { width:96vw }
+  .visual-transport { gap:8px }
+  .home-mode { margin-bottom:6px }
+  .treat-picks { gap:2px 12px }
+}
+@media(forced-colors:active) {
+  .flavor-scene canvas, .flavor-scene .swatches { forced-color-adjust:none }
+}

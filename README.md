@@ -1,6 +1,12 @@
 # Samsora
 
-A frontend for exploring sweet treats through sound, visuals, or both. Run it from the repository root with Python 3.
+What does dark chocolate sound like? What would a chewy candy look like in motion? Samsora turns a treat name into a soundscape and an animated illustration. Both are generated in the browser from the same flavor profile.
+
+![The dark chocolate player pairs a burst of cocoa-colored shards with the Afterimage soundscape, captions and playback controls.](previews/chocolate.png)
+
+## Try it locally
+
+Run this command from the repository root with Python 3.
 
 ```sh
 python3 -m http.server 4173 --bind 127.0.0.1
@@ -8,12 +14,37 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open [the homepage](http://127.0.0.1:4173/) or [the scanner](http://127.0.0.1:4173/scanner.html). No package installation or build step is needed. For phone testing, serve the files over HTTPS so browsers can ask for camera permission.
 
-[Desktop preview](previews/desktop.png) · [Mobile preview](previews/mobile.png)
+Choose **Both**, select **Dark chocolate**, then press play. Try **Mango mochi** and **Blue raspberry candy** next. [Desktop preview](previews/desktop.png) · [Mobile preview](previews/mobile.png)
+
+| Mode | Experience |
+| --- | --- |
+| Sound | A nine-second stereo soundscape with native playback controls, timed captions and a transcript |
+| Visuals | A silent 12-second animation with pause, seek and replay |
+| Both | One player keeps the animation in sync with the sound, including after a seek |
+
+**Reduce motion** displays a still image. A text description explains the color and shapes, and **Read description aloud** uses the browser's speech service when available.
+
+## How the treat gets its color
+
+The input engine returns eight yes/no traits and a separate color. Mango mochi and strawberry mochi can both be sweet and chewy while looking different. The illustration uses the color of the food itself. If you type a color, as in **blue raspberry**, it takes priority over a typical ingredient color. Assorted candy such as Skittles gets a rainbow of accents. **Lime Skittles** gets a green palette.
+
+Open **Adjust flavors and color** to preview a different shade or **Reset color** to recover the estimate. Changing just the color preserves the sound. To keep the correction, select **Save flavors on this device** and then **Apply flavors**.
+
+```js
+const treat = await SamsoraSound.analyze('Mango mochi')
+// treat.profile contains the eight booleans
+// treat.color is '#f2a31d' and treat.colorName is 'mango gold'
+const scene = FlavorEngine.create(canvas, {
+  ...treat.profile, color: treat.color, seed: treat.seed
+}, { accents: treat.accents })
+scene.play({ loop: false })
+```
 
 ## Site structure
 
 - `index.html` lets visitors type a name, try a quick pick or open any sample without leaving the homepage.
-- `scanner.html` provides mode selection, name entry, camera and upload. Both pages use `app.js` for results, `treat-player.js` for captions and playback, and `samsora-sound.js` for flavor interpretation and synthesis.
+- `scanner.html` provides mode selection, name entry, camera and upload. Both pages use `app.js` for results, `treat-player.js` for captions and playback, and `samsora-sound.js` for flavor interpretation, color and synthesis.
+- `flavor-engine.js` draws the animation on a 2D canvas. `visual-player.js` handles timing, color previews, reduced motion, descriptions and cleanup.
 - `experiences.html` compares the three modes and passes the selected mode to the scanner. `about.html` describes the project mission.
 - `contact.html` and `contact.js` prepare a draft in the visitor’s email app. A visible email link also works without the form. There is no form backend.
 - `privacy.html` and `terms.html` describe this preview. Review the policy drafts before a public launch, especially if photo processing, hosting, analytics, or contact handling changes.
@@ -24,15 +55,17 @@ Open [the homepage](http://127.0.0.1:4173/) or [the scanner](http://127.0.0.1:41
 - Choose an experience directly or use an optional accessibility preset. Display settings include large text, high contrast, and reduced motion.
 - Take, retake, or upload a photo. The camera stops after capture and when the preview closes. The preview doesn't send or save photos.
 - Select **Scan treat** on the photo preview. Clear matches open the same sound and color effects as the library entry. For uncertain treats the scanner automatically compares your photo against public web photos. Uncheck **Compare with web photos if unsure** on the preview to skip this step. Use **Change treat** to review alternatives or **Enter name instead** to skip recognition.
-- Open **Sound library** on the homepage or scanner to browse the seven original arrangements. Search local names and phrases, then choose a match to open the player. **Back to library** restores the search. In Visuals mode the same control is called **Treat library**.
+- Open **Treat library** on the homepage or scanner to browse the seven original arrangements. Search local names and phrases, then choose a match to open the player. **Back to library** restores the search. In Sound mode the same control is called **Sound library**.
 - If synthesis or playback fails for an illustrated sample, the player offers its original six-second WAV with matching captions and transcript. These recordings are fixed and do not reflect flavor edits.
-- Choose **Hear it**, then press play. The browser renders nine seconds of stereo audio on demand. Native controls support pause, seeking and replay. Captions follow playback and a transcript stays available. Visuals mode skips sound generation.
+- Choose **Hear it**, **See it** or **Explore** to open the player. Playback starts only when you press play. Visuals mode skips sound generation.
 - Try **Dark chocolate** for Afterimage, **Licorice** for stretching pulses and **Pepsi** for carbonation. The seven original arrangements are preserved. Other treats use combinations of sweet, tart, bitter, rich, crunchy, creamy, fizzy and chewy. Identical custom profiles share a sound.
 - **Adjust flavors** changes the eight yes/no values. Corrections persist only if a visitor selects Save flavors on this device. Enter the same name and select Forget saved flavors to clear a correction. Storage keys start with `samsora:treat:1:`. Accessibility preferences use `samsora-settings`.
 
 ## Interpreting unfamiliar treats
 
-The default site runs on a static host such as GitHub Pages. Name entry uses local aliases and descriptions, plus a browser language model when already available. Typing a name never requests a model download. If the name gives no clues, visitors can select traits or try a description like “sour chewy ribbons”. Sound synthesis always runs locally. No audio library or API key is required.
+The default site runs on a static host such as GitHub Pages. Name entry uses local aliases and descriptions, plus a browser language model when already available. Typing a name never requests a model download. If the name gives no clues, visitors can select traits or try a description like “sour chewy ribbons”. Sound synthesis and animation always run locally. No audio library or API key is required.
+
+The optional device and server models return `identified`, eight boolean traits and a six-digit `#RRGGBB` color. The server handler returns `{ profile, color }` for a match. The client validates colors and falls back to a local estimate if necessary. An estimate may differ from a particular recipe or brand.
 
 For optional server inference, deploy `api/flavor.js` as a Node 20+ handler with the shared engine one directory above it. Set `OPENAI_API_KEY` only on the server. Optionally set `OPENAI_MODEL`. Set `window.samsora.flavorEndpoint` to `/api/flavor` on both pages before `app.js` runs, preserving any recognition hook. The client sends only the normalized name when local exact matches and device inference have not resolved it. The handler sends that name to OpenAI and caches up to 256 profiles in memory. Review the privacy text and add deployment-level request limits before enabling it in public. The included demo limit is per server process.
 
@@ -63,7 +96,7 @@ Define an async function at `window.samsora.getExperience` before `app.js` runs 
 | `mode` | `sound`, `visual`, or `both` |
 | `signal` | AbortSignal for cancelling requests when the dialog closes. Pass it to fetch. |
 
-Return an object with a `name` string and the relevant media fields below. Return null for an unrecognized treat. Throw on request failures to show the retry button.
+Return an object with a `name` string and, optionally, a six-digit `color` such as `#de4367` to set the base color. A locally saved correction takes precedence. Return null for an unrecognized treat. Throw on request failures to show the retry button.
 
 - `audioUrl` and `audioDescription` for audio and a text alternative
 - `visualUrl`, `visualType` (image or video), and `visualDescription` for the visual and its text alternative
@@ -74,7 +107,7 @@ Use static images or user-controlled video for visuals. The UI uses native media
 
 Run `node tests/scanner.test.mjs` to check the recognition labels, ranking and rejection of uncertain images. With the local server above running, Chrome installed and Playwright available to Node, run `node tests/scanner.browser.cjs` to exercise the full scanner with a simulated camera, the bundled pastry illustrations and controlled Wikipedia responses, including opt-out and offline behavior.
 
-Run `node tests/sound.test.js` for the offline engine suite, including all 256 boolean combinations, carbonation checks, original arrangements, and simulated device and server AI.
+Run `node tests/sound.test.js` for the offline engine suite. It checks all 256 boolean combinations, the local vocabulary, representative ingredient colors, overrides, saved corrections, carbonation, the original arrangements and simulated device and server AI.
 
 Test with keyboard navigation, enlarged text, and high contrast. Check camera denial, invalid uploads, photo review and retake, and each sample in all three experience modes. After connecting a service, check no-match, missing media, retry, and cancellation.
 

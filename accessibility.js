@@ -146,10 +146,11 @@ function applyPreferences(save = false) {
   $('#mode-name').textContent = modeNames[preferences.mode];
   const create = $('#treat-form button[type="submit"]');
   if (create) {
-    const quiet = preferences.mode === 'visual';
-    $('#browse-library').textContent = quiet ? 'Treat library' : 'Sound library';
-    create.querySelector('span').textContent = quiet ? 'See colors' : 'Hear it';
-    create.querySelector('use').setAttribute('href', quiet ? '#eye' : '#sound');
+    const labels = { sound: 'Hear it', visual: 'See it', both: 'Explore' };
+    const icons = { sound: '#sound', visual: '#eye', both: '#sparkles' };
+    $('#browse-library').textContent = preferences.mode === 'sound' ? 'Sound library' : 'Treat library';
+    create.querySelector('span').textContent = labels[preferences.mode];
+    create.querySelector('use').setAttribute('href', icons[preferences.mode]);
   }
   document.querySelectorAll('.modes input, .presets input').forEach(input => {
     input.checked = input.value === preferences.mode;
@@ -209,7 +210,7 @@ $('#reset-access').onclick = () => {
 };
 document.querySelectorAll('#settings, [data-preferences]').forEach(button => {
   button.onclick = () => {
-    const modeFirst = !!button.closest('.samples, .hero-actions');
+    const modeFirst = !!button.closest('.samples');
     $('#mode-options').open = modeFirst;
     settings.showModal();
     $('.pref-body').scrollTop = 0;
