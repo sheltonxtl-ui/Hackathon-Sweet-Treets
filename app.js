@@ -9,7 +9,7 @@ const statusText = $('#message');
 const media = $('#media');
 const options = $('#options');
 const picker = $('#picker');
-$('#guide').onclick = () => $('#how').showModal();
+if ($('#guide')) $('#guide').onclick = () => $('#how').showModal();
 if (getExperience) document.querySelectorAll('.prototype').forEach(note => note.hidden = true);
 
 let camera;
@@ -48,6 +48,7 @@ function showScreen(heading, message = '') {
 }
 
 viewer.addEventListener('close', () => {
+  if (viewer.open) return;
   resetViewer();
   releasePhoto();
 });
@@ -70,8 +71,8 @@ function chooseFile() {
   picker.value = '';
   picker.click();
 }
-$('#upload-photo').onclick = chooseFile;
-picker.onchange = () => {
+if (picker) $('#upload-photo').onclick = chooseFile;
+if (picker) picker.onchange = () => {
   const file = picker.files[0];
   picker.value = '';
   if (file) reviewPhoto(file, false);
@@ -143,7 +144,7 @@ async function startCamera() {
       : 'No camera is available. Check that another app isn’t using it, or upload a photo.');
   }
 }
-$('#open-camera').onclick = startCamera;
+if (picker) $('#open-camera').onclick = startCamera;
 
 async function reviewPhoto(photo, fromCamera) {
   releasePhoto();
@@ -164,115 +165,121 @@ async function reviewPhoto(photo, fromCamera) {
   }
   if (signal.aborted) return;
   stage.append(image);
-  statusText.textContent = getExperience
-    ? 'Ready to send this photo for recognition?'
-    : 'Your photo stays on this device. Recognition isn’t connected yet, but you can preview the result screen.';
-  action(getExperience ? 'Scan treat' : 'Preview result', () => showResult({ photo }, image, 'Your treat'), true);
+  if (getExperience) {
+    statusText.textContent = 'Ready to send this photo for recognition?';
+    action('Scan treat', () => showResult({ photo }, image, 'Your treat'), true);
+  } else {
+    statusText.textContent = 'Your photo stays on this device. What treat is in the picture?';
+    const form = $('#treat-form').cloneNode(true);
+    form.removeAttribute('id');
+    form.querySelector('#browse-library').remove();
+    const field = form.querySelector('input');
+    field.id = 'photo-name';
+    form.querySelector('label').htmlFor = field.id;
+    form.querySelector('button').removeAttribute('aria-haspopup');
+    media.append(form);
+    bindEntry(form, name => showResult({}, image, name));
+    field.focus();
+  }
   action(fromCamera ? 'Retake photo' : 'Choose another photo', fromCamera ? startCamera : chooseFile);
 }
 
-// Original six-second sound sketches. Each caption covers two seconds.
+function bindEntry(form, submit) {
+  const input = form.querySelector('input');
+  input.oninput = () => input.setCustomValidity('');
+  form.onsubmit = event => {
+    event.preventDefault();
+    const name = input.value.trim();
+    try {
+      SamsoraSound.normalize(name);
+    } catch {
+      input.setCustomValidity('Enter a treat name, like dark chocolate.');
+      input.reportValidity();
+      return;
+    }
+    submit(name);
+  };
+}
+bindEntry($('#treat-form'), name => showResult({}, null, name));
+
+function showLibrary(query = '', previousName) {
+  const quiet = preferences.mode === 'visual';
+  showScreen($('#browse-library').textContent);
+  const label = element('label', 'Search by treat name', 'library-search');
+  const search = element('input');
+  search.type = 'search';
+  search.maxLength = 100;
+  search.placeholder = 'Try chocolate or mochi';
+  search.value = query;
+  label.append(search);
+  const count = element('p', '', 'fine');
+  count.setAttribute('role', 'status');
+  const list = element('ul', '', 'library-list');
+  media.append(label, count, list);
+  function refresh() {
+    const matches = SamsoraSound.searchLibrary(search.value);
+    const shown = matches.slice(0, 10);
+    count.textContent = !search.value.trim() ? 'Samsora originals'
+      : !matches.length ? 'No matches. Try a shorter name or close the library to enter your own treat.'
+      : matches.length > shown.length ? 'Showing 10 of ' + matches.length + ' matches. Keep typing to narrow the list.'
+      : matches.length + (matches.length === 1 ? ' match' : ' matches');
+    list.replaceChildren();
+    for (const { name, instrument } of shown) {
+      const item = element('li');
+      const button = element('button');
+      button.append(element('span', name));
+      if (!quiet && instrument) button.append(element('small', instrument));
+      button.onclick = () => showResult({ libraryQuery: search.value }, null, name);
+      item.append(button);
+      list.append(item);
+      if (name === previousName) button.focus();
+    }
+  }
+  search.oninput = refresh;
+  refresh();
+}
+$('#browse-library').onclick = () => showLibrary();
+
+document.querySelectorAll('.treat-picks button').forEach(button => {
+  button.onclick = () => {
+    const input = $('#treat-name');
+    input.value = button.textContent;
+    input.setCustomValidity('');
+    $('#treat-form').requestSubmit();
+  };
+});
+
+// The artwork and descriptions stay paired with the original four sample cards.
 const sampleLibrary = {
   cookie: {
+    flavor: 'Chocolate chip cookie',
+    cues: ['Two crisp snaps.', 'Tiny crumbs patter and fade.', 'Three soft notes step down.'],
     description: 'A round golden cookie with a craggy edge and dark chocolate chips.',
-    colors: ['#edb15c', '#ab6026', '#48251e'],
-    cues: ['Two crisp snaps.', 'Tiny crumbs patter and fade.', 'Three soft notes step down.']
+    colors: ['#edb15c', '#ab6026', '#48251e']
   },
   'ice-cream': {
+    cues: ['Two notes glide upward together.', 'A smooth tone slides down.', 'Two high chimes ring out.'],
     description: 'A scoop of strawberry pink ice cream with creamy white streaks on a golden waffle cone.',
-    colors: ['#ff9794', '#ffebda', '#bd722f'],
-    cues: ['Two notes glide upward together.', 'A smooth tone slides down.', 'Two high chimes ring out.']
+    colors: ['#ff9794', '#ffebda', '#bd722f']
   },
   cupcake: {
+    cues: ['Three soft taps.', 'Four rising notes curl upward.', 'High notes sparkle and fade.'],
     description: 'A pink paper wrapper holds a cupcake topped with a swirl of white frosting and a red cherry.',
-    colors: ['#ef9e92', '#fff4df', '#ae1228'],
-    cues: ['Three soft taps.', 'Four rising notes curl upward.', 'High notes sparkle and fade.']
+    colors: ['#ef9e92', '#fff4df', '#ae1228']
   },
   macaron: {
+    cues: ['Three light crackles.', 'A mellow chord swells.', 'Four bell notes drift downward.'],
     description: 'Two pale pistachio green shells sandwich a thick cream filling. Darker green nut pieces dot the top.',
-    colors: ['#d0cf70', '#fff0c1', '#758134'],
-    cues: ['Three light crackles.', 'A mellow chord swells.', 'Four bell notes drift downward.']
+    colors: ['#d0cf70', '#fff0c1', '#758134']
   }
 };
-
-function showSample(id, name, mode) {
-  const sample = sampleLibrary[id];
-  const sound = mode !== 'visual';
-  const visual = mode !== 'sound';
-  statusText.textContent = sample.description;
-  if (visual) {
-    const strip = document.createElement('div');
-    strip.className = 'swatches';
-    strip.setAttribute('aria-hidden', 'true');
-    for (const color of sample.colors) {
-      const swatch = document.createElement('span');
-      swatch.style.backgroundColor = color;
-      strip.append(swatch);
-    }
-    media.append(strip);
-  }
-  const describe = document.createElement('button');
-  describe.className = 'btn';
-  describe.textContent = 'Read description aloud';
-  describe.setAttribute('aria-haspopup', 'dialog');
-  describe.onclick = () => readAloud([name + '. ' + sample.description]);
-  media.append(describe);
-  if (!sound) return;
-  const audio = document.createElement('audio');
-  audio.controls = true;
-  audio.preload = 'metadata';
-  audio.src = 'assets/audio/' + id + '.wav';
-  audio.setAttribute('aria-label', name + ' sound sketch');
-  const caption = document.createElement('p');
-  caption.className = 'timed-caption';
-  caption.hidden = !preferences.captions;
-  const update = () => {
-    const line = audio.ended ? 'End of sound' : audio.paused && !audio.currentTime
-      ? 'Press play for sound.' : sample.cues[Math.min(2, Math.floor(audio.currentTime / 2))];
-    if (caption.textContent !== line) caption.textContent = line;
-  };
-  for (const event of ['play', 'timeupdate', 'seeked', 'ended']) audio.addEventListener(event, update);
-  update();
-  const label = document.createElement('label');
-  label.className = 'option';
-  const cc = document.createElement('input');
-  cc.type = 'checkbox';
-  cc.checked = preferences.captions;
-  cc.onchange = () => {
-    caption.hidden = !cc.checked;
-    preferences.captions = cc.checked;
-    applyPreferences(true);
-  };
-  label.append(cc, 'Closed captions');
-  const transcript = document.createElement('details');
-  const summary = document.createElement('summary');
-  summary.textContent = 'Sound transcript';
-  const text = document.createElement('p');
-  text.textContent = sample.cues.join(' ');
-  transcript.append(summary, text);
-  audio.onerror = () => {
-    transcript.open = true;
-    audio.replaceWith('Audio unavailable. The transcript is below.');
-    label.remove();
-    caption.remove();
-  };
-  media.append(audio, caption, label, transcript);
-}
 
 function addOutput(kind, data) {
   const audio = kind === 'sound';
   const heading = document.createElement('h3');
-  const icon = document.querySelector('.modes input[value="' + kind + '"] + span svg').cloneNode(true);
-  heading.append(icon, audio ? 'Sound effect' : 'Visual effect');
+  heading.textContent = audio ? 'Sound effect' : 'Visual effect';
   media.append(heading);
 
-  if (!getExperience) {
-    heading.className = 'pending';
-    const state = document.createElement('small');
-    state.textContent = 'Selected';
-    heading.append(state);
-    return;
-  }
   const source = audio ? data.audioUrl : data.visualUrl;
   const fallback = document.createElement('p');
   fallback.className = 'fine';
@@ -310,53 +317,95 @@ function addOutput(kind, data) {
   }
 }
 
-async function showResult(input, image, name) {
-  const signal = showScreen(name, getExperience ? 'Finding your treat…' : '');
+async function showResult(input, image, name, mix = null) {
   const mode = preferences.mode;
-  image.classList.add('mini');
-  stage.append(image);
-  action('Back to scanner', () => viewer.close(), true);
-  if (!getExperience && input.sampleId) {
-    showSample(input.sampleId, name, mode);
-    return;
+  let sample = sampleLibrary[input.sampleId];
+  const signal = showScreen(name, 'Preparing your treat…');
+  if (image) {
+    image.classList.add('mini');
+    stage.append(image);
   }
-  let data = {};
-  if (getExperience) {
+  if (input.libraryQuery !== undefined) {
+    action('Back to library', () => showLibrary(input.libraryQuery, name), true);
+  } else {
+    action('Try another treat', () => viewer.close(), true);
+  }
+
+  // Only the existing review action sends a photo to a configured service.
+  // A returned name is enough to synthesize sound if no recording was supplied.
+  let data = input.result;
+  if (!data && getExperience && (input.photo || sample)) {
     try {
       data = await getExperience({ ...input, mode, signal });
       if (signal.aborted) return;
-      if (!data?.name) {
-        statusText.textContent = 'No treat found. Try another photo with one treat in the center.';
+      if (!data?.name && !sample) {
+        statusText.textContent = 'No treat found. Try another photo or enter a name.';
         return;
       }
-      title.textContent = data.name;
-      statusText.textContent = 'Ready to explore ' + data.name + '.';
     } catch {
       if (signal.aborted) return;
-      statusText.textContent = 'Couldn’t load this experience. Check your connection and try again.';
-      action('Try again', () => showResult(input, image, name));
-      return;
+      if (!sample) {
+        statusText.textContent = 'Could not load this experience. Check your connection and try again.';
+        action('Try again', () => showResult(input, image, name));
+        return;
+      }
     }
-  } else {
-    statusText.textContent = 'This preview shows your choices. The effects aren’t available yet.';
   }
-  if (mode !== 'visual') addOutput('sound', data);
-  if (mode !== 'sound') addOutput('visual', data);
+  const label = data?.name || name;
+  if (sample && data?.name && data.name !== name && data.name !== sample.flavor) {
+    sample = null;
+    stage.replaceChildren();
+  }
+  title.textContent = label;
+  const nameToMix = data?.name || sample?.flavor || name;
+  const sound = mode !== 'visual';
+  const visual = mode !== 'sound';
+  if (sound && data?.audioUrl) addOutput('sound', data);
+  if (visual && data?.visualUrl) addOutput('visual', data);
+  const synthesize = sound && !data?.audioUrl;
+  const palette = visual && !data?.visualUrl;
+  const description = sample?.description || '';
+  if (!synthesize && !palette) {
+    statusText.textContent = description || 'Ready to explore.';
+    return;
+  }
+  const next = { sampleId: input.sampleId, libraryQuery: input.libraryQuery, result: data || {} };
+  const remix = updated => showResult(next, image, name, updated);
+  try {
+    const info = mix || await SamsoraSound.analyze(nameToMix, {
+      signal, endpoint: window.samsora?.flavorEndpoint || ''
+    });
+    if (signal.aborted) return;
+    statusText.textContent = info.needsDescription
+      ? 'We don’t know this treat yet. Choose its flavors below or try a more descriptive name.'
+      : description;
+    const backup = sample && { url: 'assets/audio/' + input.sampleId + '.wav', cues: sample.cues };
+    await presentTreat({ name: nameToMix, info, synthesize, palette, sample, backup, signal, remix });
+  } catch {
+    if (signal.aborted) return;
+    statusText.textContent = 'Could not prepare this treat. Try the name with a few flavor words.';
+    action('Try again', () => remix(mix));
+  }
 }
 
 document.querySelectorAll('.sample').forEach(button => {
   button.setAttribute('aria-haspopup', 'dialog');
-  button.onclick = () => {
+  button.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const id = button.dataset.id || new URL(button.href).searchParams.get('sample');
     const image = button.querySelector('.pastry').cloneNode();
-    showResult({ sampleId: button.dataset.id }, image, button.textContent.trim());
+    showResult({ sampleId: id }, image, button.textContent.trim());
   };
 });
 
-// Sample links on the homepage open the same preview as the scanner buttons.
+// Keep shared links to a particular sample working on the scanner.
 const sampleId = new URLSearchParams(location.search).get('sample');
 const sampleButton = [...document.querySelectorAll('.sample')].find(button => button.dataset.id === sampleId);
 if (sampleButton) {
   sampleButton.focus({ preventScroll: true });
   sampleButton.click();
-  history.replaceState(null, '', location.pathname);
+  const url = new URL(location.href);
+  url.searchParams.delete('sample');
+  history.replaceState(null, '', url);
 }

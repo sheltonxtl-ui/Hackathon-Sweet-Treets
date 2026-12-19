@@ -701,3 +701,78 @@ summary::marker{color:var(--berry)}
   .btn,.option,.quick-links>*,#listen{border:1px solid ButtonText}
   #media .swatches span{forced-color-adjust:none}
 }
+
+/* Name entry on the home page, scanner and photo review. */
+.hero-actions, #scanner-controls { min-width:0 }
+.treat-form { text-align:left }
+.entry-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0 12px; margin-bottom:6px }
+.entry-heading label, .library-search { display:block; font-weight:780; font-size:1.06rem }
+.entry-heading button { min-height:44px }
+.library-search input { display:block; margin-top:8px }
+.library-list { list-style:none; padding:0; margin:8px 0 0 }
+.library-list button {
+  width:100%; min-height:52px; padding:10px 6px; border-top:1px solid var(--rule);
+  justify-content:space-between; flex-wrap:wrap; gap:4px 12px; color:var(--berry); text-align:left;
+}
+.library-list button:hover { background:var(--blush) }
+.library-list small { color:var(--muted); font-size:.92rem; font-weight:600 }
+:is(.targets,.screenReader) :is(.entry-heading button,.library-list button) { min-height:56px }
+.treat-entry { display:flex; gap:10px; flex-wrap:wrap }
+.treat-form .treat-entry input, #viewer .library-search input {
+  flex:1 1 12em; min-width:0; width:100%; height:auto; min-height:54px;
+  cursor:text; font:600 max(16px,1rem)/1.4 var(--sans); color:var(--ink);
+  background:var(--surface); border:1px solid var(--edge); border-radius:14px; padding:.75em 1em;
+}
+.treat-entry input::placeholder { color:var(--muted); opacity:1 }
+#media .treat-entry .btn, .treat-entry .btn {
+  flex:1 0 auto; width:auto; min-height:54px; margin:0; padding-inline:1em;
+}
+.treat-picks { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; margin:10px 0 12px }
+.treat-picks span { color:var(--muted); font-size:.94rem }
+.treat-picks button {
+  min-height:40px; color:var(--berry); font-size:.96rem; font-weight:760;
+  text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px;
+}
+.treat-picks button:hover { text-decoration-thickness:2px }
+.hero-actions .cta-row { border-top:1px solid var(--rule); padding-top:8px }
+#scanner-controls .treat-form, #media .treat-form { margin-top:20px }
+#scanner-controls .actions { margin-top:14px }
+#scanner-controls .actions .btn { min-height:50px }
+
+/* Results use native audio controls, with an optional waveform in Both mode. */
+.flavor-list { list-style:none; display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; padding:0 }
+.flavor-list li { background:var(--blush); color:var(--berry); border-radius:2em;
+  font-size:.94rem; font-weight:760; padding:.26em .85em; text-transform:capitalize }
+.palette-description { font-size:.94rem; margin:8px 0 14px }
+.palette-description::first-letter { text-transform:uppercase }
+.score-name { font-weight:780; color:var(--ink); margin-top:12px }
+.sound-wave { display:flex; gap:1px; align-items:center; height:58px; margin:12px 0 }
+.sound-wave span { flex:1; border-radius:8px; background:var(--berry); opacity:.44 }
+.sound-wave span.played { opacity:1 }
+.still .sound-wave, .simple .sound-wave, .screenReader .sound-wave { display:none }
+.render-state { padding:18px 0; font-weight:700 }
+.sound-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); padding:0 }
+#media details + details { border-top:none }
+#media .adjust fieldset { margin:0 }
+.adjust legend { font-size:1rem; margin-bottom:4px }
+.flavor-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr)); gap:2px 12px }
+#media .adjust .option { justify-content:start; gap:8px }
+.adjust form { padding:4px 0 16px }
+.save-choice { border-top:1px solid var(--rule); margin-top:8px }
+.adjust .inline { margin:10px auto 0; min-height:44px }
+:is(.simple,.screenReader,.roomy) .hero-actions { width:min(100%,32rem); margin-inline:auto }
+:is(.simple,.screenReader,.roomy) .treat-picks { justify-content:center }
+:is(.targets,.screenReader) .treat-picks button { min-height:56px }
+:is(.screenReader,.roomy) .treat-form .treat-entry > * { flex-basis:100% }
+@media(max-width:800px) {
+  .hero-actions { width:min(100%,31rem); margin-inline:auto }
+  .treat-picks { justify-content:center }
+}
+@media(prefers-reduced-motion:reduce) { .sound-wave { display:none } }
+@media(forced-colors:active) { .sound-wave { display:none } }
+@media(max-width:520px) {
+  .roomy #viewer { width:96vw; max-width:96vw; padding:16px }
+  .roomy #viewer-title { padding:40px 0 0; font-size:1.1rem }
+  .roomy #viewer .close { top:6px; right:6px }
+  .roomy #viewer .flavor-list li { padding-inline:.55em }
+}

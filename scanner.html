@@ -8,9 +8,11 @@
   <link rel="icon" href="assets/cherries.svg">
   <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <meta name="description" content="Choose sound, visuals, or both. Review a photo or explore a sample treat.">
+  <meta name="description" content="Choose sound, visuals, or both. Type a treat name, label a photo or explore a sample.">
   <script defer src="site.js"></script>
   <script defer src="accessibility.js"></script>
+  <script defer src="samsora-sound.js"></script>
+  <script defer src="treat-player.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body data-page="scanner">
@@ -18,8 +20,8 @@
 <main class="wrap" id="main" tabindex="-1">
     <section id="scanner" aria-labelledby="title">
       <div class="intro">
-        <h1 id="title">Scan a<br> <em>sweet treat<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
-        <p class="subtitle">Choose how you’d like to explore this treat. You can use your own photo or <a href="#samples-title">skip the camera and try a sample</a>.</p>
+        <h1 id="title">Explore a<br> <em>sweet treat<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
+        <p class="subtitle">Type a name, label a photo or <a href="#samples-title">try a sample</a>.</p>
       </div>
       <div class="art" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -40,8 +42,18 @@
             <label><input type="radio" name="mode" value="both" checked><span><svg aria-hidden="true"><use href="#sparkles"/></svg>Both</span></label>
           </div>
         </fieldset>
+        <form class="treat-form" id="treat-form">
+          <div class="entry-heading">
+            <label for="treat-name">Name a treat</label>
+            <button type="button" class="inline" id="browse-library" aria-haspopup="dialog">Sound library</button>
+          </div>
+          <div class="treat-entry">
+            <input id="treat-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. mango mochi">
+            <button class="btn primary" type="submit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sound"/></svg><span>Hear it</span></button>
+          </div>
+        </form>
         <div class="actions">
-          <button class="btn primary" id="open-camera" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Open camera</button>
+          <button class="btn" id="open-camera" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Open camera</button>
           <button class="btn" id="upload-photo"><svg aria-hidden="true"><use href="#upload"/></svg>Upload photo</button>
         </div>
       </div>
@@ -55,7 +67,7 @@
         <button class="sample" data-id="macaron"><span class="pastry macaron" aria-hidden="true"></span>Macaron<svg aria-hidden="true"><use href="#next"/></svg></button>
       </div>
     </section>
-    <p class="prototype scanner-note">Try sample sounds, captions and color palettes now. You can preview your own photos, but we can’t identify them yet.</p>
+    <p class="prototype scanner-note">Photos stay on this device. You name the treat, and Samsora creates the sound and colors.</p>
     <noscript>Turn on JavaScript to use the scanner and accessibility settings.</noscript>
   </main>
   <input type="file" id="picker" accept="image/*" hidden>
@@ -64,10 +76,10 @@
     <h2 id="how-title">How it works</h2>
     <ol>
       <li><strong>Choose a mode</strong><p>Pick Sound, Visuals, or Both. For larger text, higher contrast, or less motion, open Accessibility.</p></li>
-      <li><strong>Choose a treat</strong><p>Take or upload a photo when you’re ready. A sample takes you straight to the result.</p></li>
-      <li><strong>Review your choices</strong><p>You can retake a photo before you continue, or return to the scanner to try a different mode.</p></li>
+      <li><strong>Choose a treat</strong><p>Type a name, label a photo or pick a sample. A few details like “sour and chewy” help with unfamiliar names.</p></li>
+      <li><strong>Explore the result</strong><p>Press play to listen. Open Adjust flavors to change the mix or save your choices on this device.</p></li>
     </ol>
-    <p class="notice prototype">You’re trying an early preview. Photos stay in this tab. Samples include sounds and color palettes. Your own photos aren’t recognized yet.</p>
+    <p class="notice prototype">Photos stay in this tab. You enter the name because automatic photo recognition is still in development.</p>
     <button class="btn primary done">Got it</button>
   </dialog>
   <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="message">

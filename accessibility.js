@@ -56,7 +56,7 @@ document.body.insertAdjacentHTML('beforeend', `
           <select id="rate"><option value="0.65">Slower (0.65×)</option><option value="0.85">Slow (0.85×)</option>
             <option value="1">Normal (1×)</option><option value="1.25">Fast (1.25×)</option><option value="1.5">Faster (1.5×)</option></select>
         </label>
-        ${check('captions', 'Closed captions', 'Show timed descriptions of sample sounds. A transcript is always available.')}
+        ${check('captions', 'Closed captions', 'Show timed descriptions of generated sounds. A transcript is always available.')}
         <p class="fine">Speech uses your browser’s voices. It only starts when you ask.</p>
       </details>
       <details>
@@ -144,6 +144,13 @@ function applyPreferences(save = false) {
   root.style.fontSize = preferences.size + '%';
   shortcuts.hidden = !preferences.screenReader;
   $('#mode-name').textContent = modeNames[preferences.mode];
+  const create = $('#treat-form button[type="submit"]');
+  if (create) {
+    const quiet = preferences.mode === 'visual';
+    $('#browse-library').textContent = quiet ? 'Treat library' : 'Sound library';
+    create.querySelector('span').textContent = quiet ? 'See colors' : 'Hear it';
+    create.querySelector('use').setAttribute('href', quiet ? '#eye' : '#sound');
+  }
   document.querySelectorAll('.modes input, .presets input').forEach(input => {
     input.checked = input.value === preferences.mode;
   });
@@ -159,7 +166,9 @@ loadSettings();
 const requestedMode = new URLSearchParams(location.search).get('mode');
 if ($('#scanner') && modes.includes(requestedMode)) {
   preferences.mode = requestedMode;
-  history.replaceState(null, '', location.pathname);
+  const url = new URL(location.href);
+  url.searchParams.delete('mode');
+  history.replaceState(null, '', url);
 }
 applyPreferences();
 window.addEventListener('pageshow', event => {
@@ -200,7 +209,7 @@ $('#reset-access').onclick = () => {
 };
 document.querySelectorAll('#settings, [data-preferences]').forEach(button => {
   button.onclick = () => {
-    const modeFirst = !!button.closest('.samples');
+    const modeFirst = !!button.closest('.samples, .hero-actions');
     $('#mode-options').open = modeFirst;
     settings.showModal();
     $('.pref-body').scrollTop = 0;
