@@ -56,6 +56,8 @@ async function check(browser) {
     if (audio) await page.waitForFunction(() => document.querySelector('#media audio')?.duration === 9);
     assert.equal(await page.locator('#media audio').count(), Number(audio));
     assert.equal(await page.locator('.swatches').count(), Number(colors));
+    assert.equal(await page.locator('.flavor-scene canvas:visible').count(), Number(colors));
+    if (colors) assert.match(await page.locator('.scene-hex').innerText(), /^#[0-9A-F]{6}$/);
     assert.ok(await page.locator('#viewer').evaluate(el => el.scrollWidth <= el.clientWidth));
   };
   await click('Open camera');

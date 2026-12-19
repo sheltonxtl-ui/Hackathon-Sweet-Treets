@@ -38,7 +38,7 @@ document.body.insertAdjacentHTML('afterbegin', `
       </button>
       <nav aria-label="Main" id="primary-nav">
         ${links.map(navLink).join('')}
-        <a class="mobile-scan" href="scanner.html">Scan a treat</a>
+        <a class="mobile-scan" href="scanner.html"${page === 'scanner' ? ' aria-current="page"' : ''}>Scan a treat</a>
       </nav>
       <div class="tools">
         <button id="settings" aria-label="Accessibility" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#access"/></svg><span>Accessibility</span></button>

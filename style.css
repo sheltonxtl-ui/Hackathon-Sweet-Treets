@@ -244,7 +244,7 @@ dialog input{accent-color:var(--berry);width:22px;height:22px;flex:none}
   #scanner{margin-top:26px;gap:16px}
   h1,.large h1{font-size:10vw}
   .subtitle{max-width:20em;font-size:1rem}
-  .art{width:84%}
+  #scanner .art{width:min(76%,27svh)}
   legend{font-size:1rem;margin-bottom:10px}
   .modes,.actions{gap:8px}
   .modes span{font-size:.94rem;min-height:46px}
@@ -485,7 +485,7 @@ h2 em{color:var(--berry);font-weight:430}
   [data-page="scanner"] #settings span{display:none}
   .hero .subtitle{font-size:1.04rem}
   .hero h1{font-size:clamp(2.65rem,12.5vw,3.8rem)}
-  .hero .art{width:82%}
+  .hero .art{width:min(82%,32svh)}
   .hero .cta-row{gap:8px 18px}
   .hero .text-link{font-size:.95rem}
   .chapters p,.home-story p,.invitation p,.policy p{font-size:1.04rem}
@@ -626,6 +626,12 @@ summary::marker{color:var(--berry)}
   .tools .nav-scan{display:none}
   .tools{gap:5px}
 }
+@media(min-width:1001px) and (max-width:1150px){
+  .mobile-scan{display:block}
+  .topbar #primary-nav{gap:15px}
+  .tools #settings span{display:none}
+  .tools #settings{width:44px;padding:0}
+}
 :is(.roomy,.spacing,.targets,.screenReader) .topbar{flex-wrap:wrap;gap:8px;padding-block:10px}
 :is(.roomy,.spacing,.targets,.screenReader) .tools .nav-scan{display:none}
 :is(.roomy,.spacing,.targets,.screenReader) .masthead{position:relative}
@@ -735,7 +741,8 @@ summary::marker{color:var(--berry)}
 }
 .treat-picks button:hover { text-decoration-thickness:2px }
 .hero-actions .cta-row { border-top:1px solid var(--rule); padding-top:8px }
-#scanner-controls .treat-form, #media .treat-form { margin-top:20px }
+#scanner-controls .treat-form { margin-top:16px; border-top:1px solid var(--rule); padding-top:8px }
+#media .treat-form { margin-top:20px }
 #scanner-controls .actions { margin-top:14px }
 #scanner-controls .actions .btn { min-height:50px }
 
@@ -743,8 +750,6 @@ summary::marker{color:var(--berry)}
 .flavor-list { list-style:none; display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; padding:0 }
 .flavor-list li { background:var(--blush); color:var(--berry); border-radius:2em;
   font-size:.94rem; font-weight:760; padding:.26em .85em; text-transform:capitalize }
-.palette-description { font-size:.94rem; margin:8px 0 14px }
-.palette-description::first-letter { text-transform:uppercase }
 .score-name { font-weight:780; color:var(--ink); margin-top:12px }
 .sound-wave { display:flex; gap:1px; align-items:center; height:58px; margin:12px 0 }
 .sound-wave span { flex:1; border-radius:8px; background:var(--berry); opacity:.44 }

@@ -268,9 +268,12 @@ async function presentTreat({ name, info, synthesize, palette, sample, backup, s
   adjustFlavors(name, info, remix, scene, palette);
   const read = element('button', 'Read description aloud', 'btn');
   read.setAttribute('aria-haspopup', 'dialog');
-  read.onclick = () => readAloud([
-    name + '. ' + active.join(', ') + '.', sample?.description, scene && scene.describe()
-  ].filter(Boolean));
+  read.onclick = () => {
+    if (scene) scene.pause();
+    readAloud([
+      name + '. ' + active.join(', ') + '.', sample?.description, scene && scene.describe()
+    ].filter(Boolean));
+  };
   media.append(read);
   await ready;
 }

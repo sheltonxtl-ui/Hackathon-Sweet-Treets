@@ -23,7 +23,7 @@
     <section id="scanner" aria-labelledby="title">
       <div class="intro">
         <h1 id="title">Explore a<br> <em>sweet treat<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
-        <p class="subtitle">Type a name, scan a photo or <a href="#samples-title">try a sample</a>.</p>
+        <p class="subtitle">Scan a photo, type a name or <a href="#samples-title">try a sample</a>.</p>
       </div>
       <div class="art" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -44,6 +44,10 @@
             <label><input type="radio" name="mode" value="both" checked><span><svg aria-hidden="true"><use href="#sparkles"/></svg>Both</span></label>
           </div>
         </fieldset>
+        <div class="actions">
+          <button class="btn" id="open-camera" disabled aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Open camera</button>
+          <button class="btn" id="upload-photo" disabled><svg aria-hidden="true"><use href="#upload"/></svg>Upload photo</button>
+        </div>
         <form class="treat-form" id="treat-form">
           <div class="entry-heading">
             <label for="treat-name">Name a treat</label>
@@ -54,19 +58,15 @@
             <button class="btn primary" type="submit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sparkles"/></svg><span>Explore</span></button>
           </div>
         </form>
-        <div class="actions">
-          <button class="btn" id="open-camera" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#camera"/></svg>Open camera</button>
-          <button class="btn" id="upload-photo"><svg aria-hidden="true"><use href="#upload"/></svg>Upload photo</button>
-        </div>
       </div>
     </section>
     <section class="samples" aria-labelledby="samples-title">
       <h2 id="samples-title" tabindex="-1">Try a sample</h2>
       <div id="treats">
-        <button class="sample" data-id="cookie"><span class="pastry cookie" aria-hidden="true"></span>Cookie<svg aria-hidden="true"><use href="#next"/></svg></button>
-        <button class="sample" data-id="ice-cream"><span class="pastry ice-cream" aria-hidden="true"></span>Ice cream<svg aria-hidden="true"><use href="#next"/></svg></button>
-        <button class="sample" data-id="cupcake"><span class="pastry cupcake" aria-hidden="true"></span>Cupcake<svg aria-hidden="true"><use href="#next"/></svg></button>
-        <button class="sample" data-id="macaron"><span class="pastry macaron" aria-hidden="true"></span>Macaron<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" disabled data-id="cookie"><span class="pastry cookie" aria-hidden="true"></span>Cookie<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" disabled data-id="ice-cream"><span class="pastry ice-cream" aria-hidden="true"></span>Ice cream<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" disabled data-id="cupcake"><span class="pastry cupcake" aria-hidden="true"></span>Cupcake<svg aria-hidden="true"><use href="#next"/></svg></button>
+        <button class="sample" disabled data-id="macaron"><span class="pastry macaron" aria-hidden="true"></span>Macaron<svg aria-hidden="true"><use href="#next"/></svg></button>
       </div>
     </section>
     <p class="prototype scanner-note">Center one treat in good light. If the library match is unclear, Samsora can compare your photo with Wikipedia photos on this device.</p>
@@ -78,7 +78,7 @@
     <h2 id="how-title">How it works</h2>
     <ol>
       <li><strong>Choose a mode</strong><p>Pick Sound, Visuals, or Both. For larger text, higher contrast, or less motion, open Accessibility.</p></li>
-      <li><strong>Choose a treat</strong><p>Type a name, scan a photo or pick a sample. A few details like “sour and chewy” help with unfamiliar names.</p></li>
+      <li><strong>Choose a treat</strong><p>Center one treat in the frame, review the photo and choose Scan treat. You can also type a name or pick a sample.</p></li>
       <li><strong>Explore the result</strong><p>Press play to listen or watch. Use Adjust flavors and color to change the mix. Reduce motion shows a still image.</p></li>
     </ol>
     <p class="notice prototype">If the library match is unclear, Samsora looks up public photos and compares them with yours on this device. Turn off web comparison before scanning to skip this step. Choose Change treat to correct a suggestion.</p>

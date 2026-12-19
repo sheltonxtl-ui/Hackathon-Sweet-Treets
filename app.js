@@ -71,7 +71,10 @@ function chooseFile() {
   picker.value = '';
   picker.click();
 }
-if (picker) $('#upload-photo').onclick = chooseFile;
+if (picker) {
+  $('#upload-photo').onclick = chooseFile;
+  $('#upload-photo').disabled = false;
+}
 if (picker) picker.onchange = () => {
   const file = picker.files[0];
   picker.value = '';
@@ -145,7 +148,10 @@ async function startCamera() {
       : 'No camera is available. Check that another app isn’t using it, or upload a photo.');
   }
 }
-if (picker) $('#open-camera').onclick = startCamera;
+if (picker) {
+  $('#open-camera').onclick = startCamera;
+  $('#open-camera').disabled = false;
+}
 
 async function reviewPhoto(photo, fromCamera) {
   releasePhoto();
@@ -206,6 +212,7 @@ async function scanPhoto(scan) {
       progress.setAttribute('aria-label', 'Loading recognition files');
       media.append(progress);
       const { recognize } = await import('./scan.mjs');
+      if (signal.aborted) return;
       const result = await recognize(image, signal, ({ fraction, matching, interpreting, searching }) => {
         if (signal.aborted) return;
         if (searching) {
@@ -364,6 +371,7 @@ function showLibrary(query = '', previousName) {
   }
   search.oninput = refresh;
   refresh();
+  if (!previousName) search.focus();
 }
 $('#browse-library').onclick = () => showLibrary();
 
@@ -555,8 +563,9 @@ async function showResult(input, image, name, mix = null) {
 
 document.querySelectorAll('.sample').forEach(button => {
   button.setAttribute('aria-haspopup', 'dialog');
+  if (button.matches('button')) button.disabled = false;
   button.onclick = event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (button.href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
     event.preventDefault();
     const id = button.dataset.id || new URL(button.href).searchParams.get('sample');
     const image = button.querySelector('.pastry').cloneNode();

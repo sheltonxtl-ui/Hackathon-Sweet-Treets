@@ -1,20 +1,16 @@
 # Samsora
 
-What does dark chocolate sound like? What would a chewy candy look like in motion? Samsora turns a treat name into a soundscape and an animated illustration. Both are generated in the browser from the same flavor profile.
+[Try Samsora](https://hackathon-sweet-treets.vercel.app/) · [Open the scanner](https://hackathon-sweet-treets.vercel.app/scanner.html) · [Play the cookie demo](https://hackathon-sweet-treets.vercel.app/scanner.html?mode=both&sample=cookie)
+
+What does dark chocolate sound like? What would a chewy candy look like in motion? Type a treat name, choose a sample or scan a photo. Samsora uses the same flavor profile to generate a soundscape and an animated illustration in your browser.
 
 ![The dark chocolate player pairs a burst of cocoa-colored shards with the Afterimage soundscape, captions and playback controls.](previews/chocolate.png)
 
-## Try it locally
+## Quick demo
 
-Run this command from the repository root with Python 3.
-
-```sh
-python3 -m http.server 4173 --bind 127.0.0.1
-```
-
-Open [the homepage](http://127.0.0.1:4173/) or [the scanner](http://127.0.0.1:4173/scanner.html). No package installation or build step is needed. For phone testing, serve the files over HTTPS so browsers can ask for camera permission.
-
-Choose **Both**, select **Dark chocolate**, then press play. Try **Mango mochi** and **Blue raspberry candy** next. [Desktop preview](previews/desktop.png) · [Mobile preview](previews/mobile.png)
+1. On the [homepage](https://hackathon-sweet-treets.vercel.app/), select **Both**, then **Dark chocolate**. Press play and watch the shards burst as the chocolate snaps.
+2. Choose **Visuals** and try **Mango mochi** followed by **Strawberry mochi**. Compare the colors and the movement.
+3. Open the [scanner](https://hackathon-sweet-treets.vercel.app/scanner.html). Put one treat in the frame and choose **Scan treat**. The first scan downloads about 52 MB. If time or bandwidth is limited, choose a sample instead.
 
 | Mode | Experience |
 | --- | --- |
@@ -23,6 +19,18 @@ Choose **Both**, select **Dark chocolate**, then press play. Try **Mango mochi**
 | Both | One player keeps the animation in sync with the sound, including after a seek |
 
 **Reduce motion** displays a still image. A text description explains the color and shapes, and **Read description aloud** uses the browser's speech service when available.
+
+## Run locally
+
+From the repository root, start a static server with Python 3.
+
+```sh
+python3 -m http.server 4173 --bind 127.0.0.1
+```
+
+Open [the homepage](http://127.0.0.1:4173/) or [the scanner](http://127.0.0.1:4173/scanner.html). No package installation or build step is needed. For phone testing, serve the files over HTTPS so browsers can ask for camera permission.
+
+[Desktop preview](previews/desktop.png) · [Mobile preview](previews/mobile.png)
 
 ## How the treat gets its color
 
@@ -63,7 +71,7 @@ scene.play({ loop: false })
 
 ## Interpreting unfamiliar treats
 
-The default site runs on a static host such as GitHub Pages. Name entry uses local aliases and descriptions, plus a browser language model when already available. Typing a name never requests a model download. If the name gives no clues, visitors can select traits or try a description like “sour chewy ribbons”. Sound synthesis and animation always run locally. No audio library or API key is required.
+The live demo runs on Vercel. The frontend also works on a static host. Name entry uses local aliases and descriptions, plus a browser language model when already available. Typing a name never requests a model download. If the name gives no clues, visitors can select traits or try a description like “sour chewy ribbons”. Sound synthesis and animation always run locally. No audio library or API key is required.
 
 The optional device and server models return `identified`, eight boolean traits and a six-digit `#RRGGBB` color. The server handler returns `{ profile, color }` for a match. The client validates colors and falls back to a local estimate if necessary. An estimate may differ from a particular recipe or brand.
 
@@ -105,10 +113,17 @@ Use static images or user-controlled video for visuals. The UI uses native media
 
 ## Checks
 
-Run `node tests/scanner.test.mjs` to check the recognition labels, ranking and rejection of uncertain images. With the local server above running, Chrome installed and Playwright available to Node, run `node tests/scanner.browser.cjs` to exercise the full scanner with a simulated camera, the bundled pastry illustrations and controlled Wikipedia responses, including opt-out and offline behavior.
+Run `node tests/scanner.test.mjs` to check recognition labels, photo ranking and rejection of uncertain images.
 
 Run `node tests/sound.test.js` for the offline engine suite. It checks all 256 boolean combinations, the local vocabulary, representative ingredient colors, overrides, saved corrections, carbonation, the original arrangements and simulated device and server AI.
 
-Test with keyboard navigation, enlarged text, and high contrast. Check camera denial, invalid uploads, photo review and retake, and each sample in all three experience modes. After connecting a service, check no-match, missing media, retry, and cancellation.
+With the local server running, Chrome installed and Playwright available to Node, run the browser tests in a second terminal.
 
-Bundled [Fraunces](assets/fonts/Fraunces-OFL.txt) and [Nunito](assets/fonts/Nunito-OFL.txt) licenses are in the fonts folder.
+```sh
+node tests/site.browser.cjs
+node tests/scanner.browser.cjs
+```
+
+The site suite checks all seven pages, internal links, keyboard navigation, contact validation, each sample in all three modes, reduced motion, playback and saved color changes. The scanner suite uses a simulated camera, the bundled illustrations and controlled Wikipedia responses to exercise recognition, corrections, opt-out, cancellation and offline fallback. Use `SITE_URL` for a different site root and `SCANNER_URL` for a different scanner page.
+
+Bundled fonts include [Fraunces](assets/fonts/Fraunces-OFL.txt), [Nunito](assets/fonts/Nunito-OFL.txt) and [OpenDyslexic](assets/fonts/OpenDyslexic-LICENSE.txt).

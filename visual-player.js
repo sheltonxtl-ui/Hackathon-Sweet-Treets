@@ -193,5 +193,5 @@ function createFlavorScene({ name, info, sample, signal, paired }) {
     engine?.destroy();
     engine = null;
   }, { once: true });
-  return { panel, follow, silent, recolor, describe: () => description.textContent };
+  return { panel, follow, silent, recolor, pause: stop, describe: () => description.textContent };
 }
