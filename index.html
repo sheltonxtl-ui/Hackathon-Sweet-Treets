@@ -8,9 +8,12 @@
   <link rel="icon" href="assets/cherries.svg">
   <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <meta name="description" content="Samsora is a dessert scanner designed for sensory-lost individuals. Try the free preview with your own photo or a sample treat.">
+  <meta name="description" content="Turn a sweet treat into a nine-second soundscape and a palette of colors. Type a name or try a sample.">
   <script defer src="site.js"></script>
   <script defer src="accessibility.js"></script>
+  <script defer src="samsora-sound.js"></script>
+  <script defer src="treat-player.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body data-page="home">
   <noscript><a href="index.html">Home</a> · <a href="contact.html">Contact</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms of Service</a></noscript>
@@ -18,7 +21,7 @@
     <section class="wrap hero" aria-labelledby="title">
       <div class="hero-copy">
         <h1 id="title">Sweet treats,<br> <em>your way<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
-        <p class="subtitle">What might strawberry shortcake sound like? We’re building Samsora so sensory-lost individuals can explore a favorite dessert through sound, color, or both.</p>
+        <p class="subtitle">What might strawberry shortcake sound like? Explore flavor through sound, color, or both.</p>
       </div>
       <div class="art" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -31,22 +34,34 @@
         <img class="flourish" src="assets/scan-flourish.svg" alt="" width="600" height="500">
       </div>
       <div class="hero-actions">
-        <div class="cta-row">
-          <a class="btn primary" href="scanner.html"><svg aria-hidden="true"><use href="#camera"/></svg>Try the scanner</a>
-          <a class="text-link" href="#samples-title">Try a sample <svg aria-hidden="true"><use href="#down"/></svg></a>
+        <form class="treat-form" id="treat-form">
+          <label for="treat-name">Name a treat</label>
+          <div class="treat-entry">
+            <input id="treat-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. mango mochi">
+            <button class="btn primary" type="submit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sound"/></svg><span>Hear it</span></button>
+          </div>
+        </form>
+        <div class="treat-picks" aria-label="Quick picks" role="group">
+          <span>Try</span>
+          <button type="button" aria-haspopup="dialog">Dark chocolate</button>
+          <button type="button" aria-haspopup="dialog">Licorice</button>
+          <button type="button" aria-haspopup="dialog">Pepsi</button>
         </div>
-        <p class="caption">Free to use <span aria-hidden="true">·</span> No camera or account needed</p>
+        <div class="cta-row">
+          <a class="text-link" href="scanner.html"><svg aria-hidden="true"><use href="#camera"/></svg>Use a photo</a>
+          <button type="button" class="text-link" data-preferences aria-haspopup="dialog">Change mode <svg aria-hidden="true"><use href="#sparkles"/></svg></button>
+        </div>
       </div>
     </section>
     <section class="walkthrough" id="how-it-works" aria-labelledby="how-heading">
       <div class="wrap">
-        <h2 id="how-heading">Try the scanner <em>at your own pace</em></h2>
+        <h2 id="how-heading">Explore <em>at your own pace</em></h2>
         <ol class="steps">
           <li><h3>What suits you today?</h3><p>Choose sound if you’d like to listen, visuals for a quiet experience, or both together.</p></li>
-          <li><h3>Pick a treat</h3><p>Take a photo or upload one you like. If framing a shot is tricky, start with a sample.</p></li>
-          <li><h3>Try another way</h3><p>Review your choices in the preview. You can switch modes and try the same treat again.</p></li>
+          <li><h3>Pick a treat</h3><p>Type a name, label your own photo, or start with one of our sample treats.</p></li>
+          <li><h3>Try another way</h3><p>Press play when you’re ready. Try adding a crunch, or take away the sweetness and listen again.</p></li>
         </ol>
-        <p class="preview-note">Samples include sounds, captions and color palettes. You can preview your own photos while we build treat recognition.</p>
+        <p class="preview-note">Each sound lasts nine seconds, with timed captions and a full transcript. You can enjoy the colors in silence, too.</p>
       </div>
     </section>
     <div class="wrap home-menu">
@@ -78,5 +93,13 @@
       <a class="btn primary" href="contact.html">Share feedback <svg aria-hidden="true"><use href="#next"/></svg></a>
     </section>
   </main>
+  <dialog id="viewer" aria-labelledby="viewer-title" aria-describedby="message">
+    <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <h2 id="viewer-title" tabindex="-1"></h2>
+    <div id="stage"></div>
+    <div id="message" role="status" aria-atomic="true"></div>
+    <div id="media"></div>
+    <div id="options"></div>
+  </dialog>
 </body>
 </html>
