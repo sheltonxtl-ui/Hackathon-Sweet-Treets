@@ -258,6 +258,7 @@ const sampleLibrary = {
     colors: ['#edb15c', '#ab6026', '#48251e']
   },
   'ice-cream': {
+    flavor: 'Strawberry ice cream',
     cues: ['Two notes glide upward together.', 'A smooth tone slides down.', 'Two high chimes ring out.'],
     description: 'A scoop of strawberry pink ice cream with creamy white streaks on a golden waffle cone.',
     colors: ['#ff9794', '#ffebda', '#bd722f']
@@ -373,7 +374,7 @@ async function showResult(input, image, name, mix = null) {
   const remix = updated => showResult(next, image, name, updated);
   try {
     const info = mix || await SamsoraSound.analyze(nameToMix, {
-      signal, endpoint: window.samsora?.flavorEndpoint || ''
+      signal, color: data?.color, endpoint: window.samsora?.flavorEndpoint || ''
     });
     if (signal.aborted) return;
     statusText.textContent = info.needsDescription

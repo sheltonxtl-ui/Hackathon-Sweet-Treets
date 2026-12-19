@@ -40,31 +40,7 @@ function element(tag, text, className) {
   return node;
 }
 
-// Color names give a non-visual equivalent to the swatches.
-const flavorColors = {
-  sweet: ['#ee8b99', 'rose pink'], tart: ['#d7db55', 'lime yellow'],
-  bitter: ['#47232c', 'dark cocoa'], rich: ['#9c4f31', 'chestnut'],
-  crunchy: ['#eaa449', 'toasted gold'], creamy: ['#fff0c9', 'vanilla'],
-  fizzy: ['#74cddc', 'sky blue'], chewy: ['#a04a8a', 'plum']
-};
-
-function showPalette(active, sample) {
-  const strip = element('div', '', 'swatches');
-  const colors = sample?.colors || active.map(key => flavorColors[key][0]);
-  for (const color of colors) {
-    const swatch = element('span');
-    swatch.style.backgroundColor = color;
-    strip.append(swatch);
-  }
-  strip.setAttribute('aria-hidden', 'true');
-  media.append(strip);
-  if (sample) return sample.description;
-  const description = active.map(key => flavorColors[key][1] + ' for ' + key).join(', ');
-  media.append(element('p', description + '.', 'palette-description'));
-  return description;
-}
-
-function adjustFlavors(name, info, remix) {
+function adjustFlavors(name, info, remix, scene, visual) {
   const details = element('details', '', 'adjust');
   details.open = Boolean(info.needsDescription);
   const form = element('form');
@@ -82,6 +58,31 @@ function adjustFlavors(name, info, remix) {
     return checkbox;
   });
   group.append(grid);
+  let color;
+  if (visual) {
+    const row = element('div', '', 'color-choice');
+    const label = element('label', 'Treat color');
+    color = element('input');
+    color.type = 'color';
+    color.id = 'treat-color';
+    color.value = info.color;
+    label.htmlFor = color.id;
+    const value = element('output', color.value.toUpperCase());
+    value.htmlFor.add(color.id);
+    color.oninput = () => {
+      value.textContent = color.value.toUpperCase();
+      scene?.recolor(color.value);
+    };
+    const reset = element('button', 'Reset color', 'inline');
+    reset.type = 'button';
+    reset.onclick = () => {
+      color.value = SamsoraSound.appearance(info.corrected || name, info.profile, undefined, info.predicted).color;
+      color.oninput();
+    };
+    row.append(label, color, value, reset);
+    group.append(row);
+  }
+
   const saved = info.source === 'Saved profile' || info.saved;
   const save = element('input');
   save.type = 'checkbox';
@@ -97,8 +98,13 @@ function adjustFlavors(name, info, remix) {
     const choices = Object.fromEntries(checkboxes.map(box => [box.name, box.checked]));
     const same = checkboxes.every(box => box.checked === info.profile[box.name]);
     const next = same ? { ...info } : SamsoraSound.recipe(choices);
+    const chosen = color?.value || info.color;
+    const override = info.needsDescription && chosen === info.color ? undefined : chosen;
+    next.corrected = info.corrected;
+    next.predicted = info.predicted;
+    Object.assign(next, SamsoraSound.appearance(info.corrected || name, choices, override, info.predicted));
     next.saved = saved || save.checked;
-    next.note = save.checked ? SamsoraSound.remember(name, choices) : '';
+    next.note = save.checked ? SamsoraSound.remember(name, choices, next.color) : '';
     remix(next);
   };
   form.append(group, saveLabel, update);
@@ -111,7 +117,7 @@ function adjustFlavors(name, info, remix) {
     };
     form.append(forget);
   }
-  details.append(element('summary', 'Adjust flavors'), form);
+  details.append(element('summary', visual ? 'Adjust flavors and color' : 'Adjust flavors'), form);
   media.append(details);
 }
 
@@ -137,7 +143,7 @@ function waveform(buffer) {
   return wave;
 }
 
-async function playControls(name, info, signal, showWave, backup) {
+async function playControls(name, info, signal, container, scene, backup) {
   let cues = soundCues(info);
   const score = element('p', info.instrument + ' · 9 seconds', 'score-name');
   const transcript = element('details');
@@ -147,12 +153,13 @@ async function playControls(name, info, signal, showWave, backup) {
   const state = element('p', 'Creating your sound…', 'render-state');
   state.setAttribute('role', 'status');
   region.append(state);
-  media.append(score, region, transcript);
+  container.append(score, region, transcript);
   const unavailable = () => {
     if (signal.aborted) return;
     state.textContent = 'Audio unavailable. Read the transcript below.';
     region.replaceChildren(state);
     transcript.open = true;
+    scene?.silent();
   };
   try {
     let blob;
@@ -162,7 +169,7 @@ async function playControls(name, info, signal, showWave, backup) {
       if (!backup) throw error;
     }
     if (signal.aborted) return;
-    const wave = showWave && blob ? waveform(await blob.arrayBuffer()) : null;
+    const wave = scene && blob ? waveform(await blob.arrayBuffer()) : null;
     if (signal.aborted) return;
     const url = blob && URL.createObjectURL(blob);
     const audio = element('audio');
@@ -219,9 +226,11 @@ async function playControls(name, info, signal, showWave, backup) {
       cues = backup.cues.map((line, index) => [index * 2, line]);
       text.textContent = backup.cues.join(' ');
       audio.setAttribute('aria-label', name + ', six-second sample');
+      audio.dataset.sample = 'true';
       audio.src = backup.url;
       update();
     }
+    scene?.follow(audio);
     audio.onerror = backup ? useSketch : unavailable;
     if (url) audio.src = url;
     else useSketch();
@@ -232,7 +241,7 @@ async function playControls(name, info, signal, showWave, backup) {
 
 async function presentTreat({ name, info, synthesize, palette, sample, backup, signal, remix }) {
   if (info.needsDescription) {
-    adjustFlavors(name, info, remix);
+    adjustFlavors(name, info, remix, null, palette);
     return;
   }
   const active = SamsoraSound.fields.filter(key => info.profile[key]);
@@ -243,12 +252,25 @@ async function presentTreat({ name, info, synthesize, palette, sample, backup, s
   else if (info.source === 'Saved profile') statusText.textContent += ' Using saved flavors.';
   else if (/Interpreted as /.test(info.source)) statusText.textContent += ' ' + info.source.split(' · ').pop() + '.';
   media.append(traits);
-  const description = palette ? showPalette(active, sample) : sample?.description;
-  const ready = synthesize && playControls(name, info, signal, palette, backup);
-  if (synthesize || !sample) adjustFlavors(name, info, remix);
+  const scene = palette && createFlavorScene({
+    name, info, sample, signal, paired: synthesize || !!media.querySelector('audio')
+  });
+  const experience = element('div', '', scene && synthesize ? 'experience duet' : 'experience');
+  if (scene) {
+    experience.append(scene.panel);
+    const existing = media.querySelector('audio');
+    if (existing) scene.follow(existing);
+  }
+  const playback = element('div', '', 'playback-panel');
+  if (synthesize) experience.append(playback);
+  media.append(experience);
+  const ready = synthesize && playControls(name, info, signal, playback, scene || null, backup);
+  adjustFlavors(name, info, remix, scene, palette);
   const read = element('button', 'Read description aloud', 'btn');
   read.setAttribute('aria-haspopup', 'dialog');
-  read.onclick = () => readAloud([name + '. ' + active.join(', ') + '.', description || ''].filter(Boolean));
+  read.onclick = () => readAloud([
+    name + '. ' + active.join(', ') + '.', sample?.description, scene && scene.describe()
+  ].filter(Boolean));
   media.append(read);
   await ready;
 }

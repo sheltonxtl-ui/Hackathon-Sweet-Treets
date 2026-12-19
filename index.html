@@ -8,10 +8,12 @@
   <link rel="icon" href="assets/cherries.svg">
   <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <meta name="description" content="Turn a sweet treat into a nine-second soundscape and a palette of colors. Type a name or try a sample.">
+  <meta name="description" content="Turn a sweet treat into a nine-second soundscape and an animated flavor portrait. Type a name or try a sample.">
   <script defer src="site.js"></script>
   <script defer src="accessibility.js"></script>
   <script defer src="samsora-sound.js"></script>
+  <script defer src="flavor-engine.js"></script>
+  <script defer src="visual-player.js"></script>
   <script defer src="treat-player.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -21,7 +23,7 @@
     <section class="wrap hero" aria-labelledby="title">
       <div class="hero-copy">
         <h1 id="title">Sweet treats,<br> <em>your way<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
-        <p class="subtitle">What might strawberry shortcake sound like? Explore flavor through sound, color, or both.</p>
+        <p class="subtitle">What might strawberry shortcake sound like? Turn a favorite treat into sound, moving color, or both.</p>
       </div>
       <div class="art" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -34,14 +36,22 @@
         <img class="flourish" src="assets/scan-flourish.svg" alt="" width="600" height="500">
       </div>
       <div class="hero-actions">
+        <fieldset class="home-mode">
+          <legend class="sound-sr">Choose an experience</legend>
+          <div class="modes">
+            <label><input type="radio" name="mode" value="sound"><span><svg aria-hidden="true"><use href="#sound"/></svg>Sound</span></label>
+            <label><input type="radio" name="mode" value="visual"><span><svg aria-hidden="true"><use href="#eye"/></svg>Visuals</span></label>
+            <label><input type="radio" name="mode" value="both" checked><span><svg aria-hidden="true"><use href="#sparkles"/></svg>Both</span></label>
+          </div>
+        </fieldset>
         <form class="treat-form" id="treat-form">
           <div class="entry-heading">
             <label for="treat-name">Name a treat</label>
-            <button type="button" class="inline" id="browse-library" aria-haspopup="dialog">Sound library</button>
+            <button type="button" class="inline" id="browse-library" aria-haspopup="dialog">Treat library</button>
           </div>
           <div class="treat-entry">
             <input id="treat-name" type="text" maxlength="100" required autocomplete="off" placeholder="e.g. mango mochi">
-            <button class="btn primary" type="submit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sound"/></svg><span>Hear it</span></button>
+            <button class="btn primary" type="submit" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#sparkles"/></svg><span>Explore</span></button>
           </div>
         </form>
         <div class="treat-picks" aria-label="Quick picks" role="group">
@@ -52,7 +62,7 @@
         </div>
         <div class="cta-row">
           <a class="text-link" href="scanner.html"><svg aria-hidden="true"><use href="#camera"/></svg>Use a photo</a>
-          <button type="button" class="text-link" data-preferences aria-haspopup="dialog">Change mode <svg aria-hidden="true"><use href="#sparkles"/></svg></button>
+          <a class="text-link" href="#samples-title">Try a sample <svg aria-hidden="true"><use href="#down"/></svg></a>
         </div>
       </div>
     </section>
@@ -64,7 +74,7 @@
           <li><h3>Pick a treat</h3><p>Type a name, label your own photo, or start with one of our sample treats.</p></li>
           <li><h3>Try another way</h3><p>Press play when you’re ready. Try adding a crunch, or take away the sweetness and listen again.</p></li>
         </ol>
-        <p class="preview-note">Generated sounds last nine seconds, with timed captions and a full transcript. You can enjoy the colors in silence, too.</p>
+        <p class="preview-note">Generated sounds last nine seconds, with timed captions and a full transcript. Visuals mode plays the animation in silence. Reduce motion shows a still image.</p>
       </div>
     </section>
     <div class="wrap home-menu">
