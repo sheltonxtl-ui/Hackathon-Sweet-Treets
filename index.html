@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/cherries.svg">
   <link rel="preload" href="assets/fonts/Fraunces.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <meta name="description" content="Explore sweet treats through sound, color, or both. Try the free Samsora scanner preview with a photo or a sample dessert.">
+  <meta name="description" content="Samsora is a dessert scanner designed for sensory-lost individuals. Try the free preview with your own photo or a sample treat.">
   <script defer src="site.js"></script>
 </head>
 <body data-page="home">
@@ -17,7 +17,7 @@
     <section class="wrap hero" aria-labelledby="title">
       <div class="hero-copy">
         <h1 id="title">Sweet treats,<br> <em>your way<svg aria-hidden="true" viewBox="0 0 330 20"><path d="M3 15C80 1 218-2 326 11Q204 4 62 16"/></svg></em></h1>
-        <p class="subtitle">What does strawberry cake sound like? Scan a photo to explore your dessert through sound, color, or both.</p>
+        <p class="subtitle">What might strawberry shortcake sound like? We’re building Samsora so sensory-lost individuals can explore a favorite dessert through sound, color, or both.</p>
       </div>
       <div class="art" aria-hidden="true">
         <i></i><i></i><i></i><i></i>
@@ -32,25 +32,26 @@
       <div class="hero-actions">
         <div class="cta-row">
           <a class="btn primary" href="scanner.html"><svg aria-hidden="true"><use href="#camera"/></svg>Try the scanner</a>
-          <a class="text-link" href="#how-it-works">How it works <svg aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="text-link" href="#samples-title">Try a sample <svg aria-hidden="true"><use href="#down"/></svg></a>
         </div>
-        <p class="caption">Free to use <span aria-hidden="true">·</span> No account needed</p>
+        <p class="caption">Free to use <span aria-hidden="true">·</span> No camera or account needed</p>
       </div>
     </section>
     <section class="walkthrough" id="how-it-works" aria-labelledby="how-heading">
       <div class="wrap">
-        <h2 id="how-heading">How it <em>works</em></h2>
+        <h2 id="how-heading">Try the scanner <em>at your own pace</em></h2>
         <ol class="steps">
-          <li><h3>Choose a mode</h3><p>Pick sound, visuals, or both. Change your choice whenever you like.</p></li>
-          <li><h3>Pick a treat</h3><p>Take a photo, upload one, or try a sample without using your camera.</p></li>
-          <li><h3>Preview the result</h3><p>Review your treat and see where your chosen effects will appear.</p></li>
+          <li><h3>What suits you today?</h3><p>Choose sound if you’d like to listen, visuals for a quiet experience, or both together.</p></li>
+          <li><h3>Pick a treat</h3><p>Take a photo or upload one you like. If framing a shot is tricky, start with a sample.</p></li>
+          <li><h3>Try another way</h3><p>Review your choices in the preview. You can switch modes and try the same treat again.</p></li>
         </ol>
         <p class="preview-note">This early preview lets you try the controls. Treat recognition and effects are still in development.</p>
       </div>
     </section>
     <div class="wrap home-menu">
     <section class="samples" aria-labelledby="samples-title">
-      <h2 id="samples-title">Try a sample</h2>
+      <h2 id="samples-title" tabindex="-1">Start with a sample</h2>
+      <p>Pick a treat to open its preview, or <button class="inline" data-preferences aria-haspopup="dialog">choose how to explore it</button> first.</p>
       <div id="treats">
         <a class="sample" href="scanner.html?sample=cookie"><span class="pastry cookie" aria-hidden="true"></span>Cookie<svg aria-hidden="true"><use href="#next"/></svg></a>
         <a class="sample" href="scanner.html?sample=ice-cream"><span class="pastry ice-cream" aria-hidden="true"></span>Ice cream<svg aria-hidden="true"><use href="#next"/></svg></a>
@@ -62,17 +63,17 @@
     <section class="wrap home-story" aria-labelledby="story-heading">
       <div class="still-life" aria-hidden="true"><span class="pastry ice-cream"></span><span class="pastry cookie"></span></div>
       <div>
-        <h2 id="story-heading">A new way to <em>share dessert</em></h2>
-        <p>Someone might notice the colors in a scoop of ice cream. Someone else might listen for the crunch of the cone. We’re building Samsora so people with different vision and hearing needs can explore the same treat together.</p>
+        <h2 id="story-heading">Make yourself <em>comfortable</em></h2>
+        <p>Make the text a little bigger, give the words more contrast, or turn down the motion. Your choices follow you from page to page in this browser.</p>
         <div class="cta-row">
+          <button class="btn primary" data-preferences aria-haspopup="dialog"><svg aria-hidden="true"><use href="#access"/></svg>Accessibility settings</button>
           <a class="text-link" href="experiences.html">Explore the modes <svg aria-hidden="true"><use href="#next"/></svg></a>
-          <a class="text-link" href="about.html">Our story <svg aria-hidden="true"><use href="#next"/></svg></a>
         </div>
       </div>
     </section>
     <section class="invitation" aria-labelledby="invite-heading">
-      <h2 id="invite-heading">How did it <em>feel to use?</em></h2>
-      <p>Tell us what worked for you and what got in the way.</p>
+      <h2 id="invite-heading">What would make this <em>easier for you?</em></h2>
+      <p>Maybe a button was hard to reach, or a label sounded confusing on your screen reader. Even a few words can help us improve Samsora.</p>
       <a class="btn primary" href="contact.html">Share feedback <svg aria-hidden="true"><use href="#next"/></svg></a>
     </section>
   </main>

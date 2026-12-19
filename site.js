@@ -52,7 +52,7 @@ document.body.insertAdjacentHTML('beforeend', `
   <footer>
     <div class="wrap">
       <div class="footer-main">
-        <div>${logo}<p>Explore sweet treats through sound and color.</p></div>
+        <div>${logo}<p>Sweet treats, your way. Sound, color, or both.</p></div>
         <nav aria-label="Explore">
           <strong>Explore</strong>
           <a href="scanner.html">Treat scanner</a>
@@ -76,12 +76,12 @@ document.body.insertAdjacentHTML('beforeend', `
   <dialog id="preferences" aria-labelledby="pref-title">
     <button class="close" aria-label="Close"><svg aria-hidden="true"><use href="#close"/></svg></button>
     <h2 id="pref-title">Accessibility</h2>
-    <p>Choose what works for you. You can change how you explore each treat on the scanner.</p>
+    <p>Choose what feels comfortable today. You can switch modes for any treat in the scanner.</p>
     <fieldset class="presets">
-      <legend>Disability presets</legend>
-      <label><input type="radio" name="preset" value="sound"><span>Blind or low vision<small>Sound</small></span></label>
-      <label><input type="radio" name="preset" value="visual"><span>Deaf or hard of hearing<small>Visuals</small></span></label>
-      <label><input type="radio" name="preset" value="both"><span>Combined experience<small>Both</small></span></label>
+      <legend>How would you like to explore?</legend>
+      <label><input type="radio" name="preset" value="sound"><span>Sound<small>Audio only</small></span></label>
+      <label><input type="radio" name="preset" value="visual"><span>Visuals<small>Colors and shapes, no sound</small></span></label>
+      <label><input type="radio" name="preset" value="both"><span>Both<small>Sound and visuals together</small></span></label>
     </fieldset>
     <fieldset class="display">
       <legend>Display preferences</legend>
